@@ -19,7 +19,7 @@
 
   function applyTheme(theme) {
     root.setAttribute("data-theme", theme);
-    if (toggle) toggle.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+    if (toggle) toggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
   }
 
   var startTheme = savedTheme() ||
@@ -29,8 +29,15 @@
   if (toggle) {
     toggle.addEventListener("click", function () {
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      applyTheme(next);
       try { localStorage.setItem("theme", next); } catch (e) { /* storage blocked: ignore */ }
+      if (!document.startViewTransition || !motionOK()) { applyTheme(next); return; }
+      var r = toggle.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      var end = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      document.startViewTransition(function () { applyTheme(next); }).ready.then(function () {
+        root.animate(
+          { clipPath: ["circle(0 at " + x + "px " + y + "px)", "circle(" + end + "px at " + x + "px " + y + "px)"] },
+          { duration: 650, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" });
+      }).catch(function () {});
     });
   }
 
@@ -60,25 +67,8 @@
   /* =================== FLARE =================== */
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Motion switch: lets visitors stop all movement (needed for ongoing animation).
-     Every effect below checks motionOK() each time it runs. */
-  var mBtn = document.getElementById("motion-toggle");
-  function motionOK() { return !reduce && root.getAttribute("data-motion") !== "off"; }
-  function setMotion(on) {
-    root.setAttribute("data-motion", on ? "on" : "off");
-    if (mBtn) mBtn.textContent = "Motion: " + (on ? "on" : "off");
-  }
-  var savedMotion = null;
-  try { savedMotion = localStorage.getItem("motion"); } catch (e) {}
-  setMotion(!reduce && savedMotion !== "off");
-  if (mBtn) {
-    if (reduce) mBtn.disabled = true;
-    mBtn.addEventListener("click", function () {
-      var on = root.getAttribute("data-motion") === "off";
-      setMotion(on);
-      try { localStorage.setItem("motion", on ? "on" : "off"); } catch (e) {}
-    });
-  }
+  var burst = null;   /* set by the trail below; used by the name effect */
+  function motionOK() { return !reduce; }
 
   /* ---------- 4. Mouse trail: sparkles that follow the cursor and fade ---------- */
   if (!reduce) {
@@ -103,8 +93,20 @@
 
     function trailColors() {
       var cs = getComputedStyle(root);
-      return ["--pro", "--class", "--game"].map(function (v) { return cs.getPropertyValue(v).trim(); });
+      return ["--pro", "--wood", "--game"].map(function (v) { return cs.getPropertyValue(v).trim(); });
     }
+
+    /* sparkle burst at a point (used by the name effect) */
+    burst = function (x, y, n) {
+      var colors = trailColors();
+      for (var i = 0; i < n && particles.length < MAX_PARTICLES + 80; i++) {
+        var ang = Math.random() * 6.283, v = 1 + Math.random() * 3;
+        particles.push({ x: x, y: y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 1, s: 3 + Math.random() * 4,
+          life: 1, rot: 0, vr: (Math.random() - 0.5) * 0.3, diamond: Math.random() < 0.6,
+          c: colors[Math.floor(Math.random() * 3)] });
+      }
+      if (!running) { running = true; requestAnimationFrame(tick); }
+    };
 
     function tick() {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -273,6 +275,15 @@
           ((px - 0.5) * 10) + "deg) translateY(-3px)";
       });
       door.addEventListener("pointerleave", function () { door.style.transform = ""; });
+
+      /* background follows the door: pro / wood / game */
+      var kind = ["pro", "wood", "game"].filter(function (k) { return door.classList.contains("door-" + k); })[0];
+      function tint() { if (kind) root.setAttribute("data-hover", kind); }
+      function untint() { root.removeAttribute("data-hover"); }
+      door.addEventListener("pointerenter", tint);
+      door.addEventListener("focus", tint);
+      door.addEventListener("pointerleave", untint);
+      door.addEventListener("blur", untint);
     });
 
     if ("IntersectionObserver" in window) {
@@ -292,7 +303,7 @@
   /* ---------- 7. Typewriter: "Dante builds ..." (edit the words here) ---------- */
   var rot = document.getElementById("rotator");
   if (rot) {
-    var words = ["websites.", "games.", "AI tools.", "game engine mods."];
+    var words = ["websites.", "games.", "AI tools.", "game engine mods.", "furniture.", "woodworking projects."];
     var wi = 0, ci = words[0].length, erasing = true;
     var step = function () {
       if (!motionOK()) { rot.textContent = words[0]; wi = 0; ci = words[0].length; erasing = true; setTimeout(step, 800); return; }
@@ -328,4 +339,104 @@
   window.addEventListener("pageshow", function (e) {
     if (e.persisted) document.querySelectorAll(".wipe").forEach(function (w) { w.remove(); });
   });
+
+  /* ---------- 9. Your name: hover to decode it, ripple a rainbow wave, and burst into sparkles ---------- */
+  var mark = document.querySelector(".mark");
+  if (mark && !reduce) {
+    var nameText = mark.textContent.trim(), nameBusy = false;
+    mark.setAttribute("aria-label", nameText);
+    mark.textContent = "";
+    var nameLetters = nameText.split("").map(function (c, i) {
+      var s = document.createElement("span");
+      s.className = "nch";
+      s.textContent = c;
+      s.setAttribute("aria-hidden", "true");
+      s.style.setProperty("--i", i);
+      mark.appendChild(s);
+      return s;
+    });
+
+    mark.addEventListener("pointerenter", function () {
+      if (nameBusy) return;
+      nameBusy = true;
+      mark.classList.add("fx");
+      nameLetters.forEach(function (s, i) {
+        if (nameText.charAt(i) === " ") return;
+        var n = 0, total = 6 + i;                     /* letters lock in left to right */
+        var t = setInterval(function () {
+          if (++n >= total) {
+            clearInterval(t);
+            s.textContent = nameText.charAt(i);
+            var r = s.getBoundingClientRect();
+            if (burst) burst(r.left + r.width / 2, r.top + r.height / 2, 4);
+            return;
+          }
+          s.textContent = GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
+        }, 45);
+      });
+      setTimeout(function () { mark.classList.remove("fx"); nameBusy = false; }, 45 * (6 + nameText.length) + 800);
+    });
+  }
+
+  /* ---------- 10. Living background: flowing lines in the three theme colors.
+          They bend around your cursor and turn toward the color of the door you hover. ---------- */
+  if (!reduce) {
+    var flow = document.createElement("canvas");
+    flow.className = "flow";
+    flow.setAttribute("aria-hidden", "true");
+    var bgEl = document.querySelector(".bg");
+    if (bgEl) bgEl.parentNode.insertBefore(flow, bgEl.nextSibling); else document.body.insertBefore(flow, document.body.firstChild);
+
+    var fctx = flow.getContext("2d"), fdpr = Math.min(window.devicePixelRatio || 1, 2);
+    var fw = 0, fh = 0, ft = 0, fmix = 0, fframe = 0, fcol = {}, lastHov = "pro", fmouse = { x: -999, y: -999 };
+    var LINES = 14;   /* number of flowing lines */
+
+    function fsize() {
+      fw = window.innerWidth; fh = window.innerHeight;
+      flow.width = fw * fdpr; flow.height = fh * fdpr;
+      fctx.setTransform(fdpr, 0, 0, fdpr, 0, 0);
+    }
+    fsize();
+    window.addEventListener("resize", fsize);
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "mouse") { fmouse.x = e.clientX; fmouse.y = e.clientY; }
+    });
+
+    function fcolors() {
+      var cs = getComputedStyle(root);
+      ["pro", "wood", "game"].forEach(function (k) { fcol[k] = cs.getPropertyValue("--" + k).trim(); });
+    }
+
+    function fdraw() {
+      if (fframe++ % 90 === 0) fcolors();
+      var hov = root.getAttribute("data-hover");
+      if (hov) lastHov = hov;
+      fmix += ((hov ? 1 : 0) - fmix) * 0.05;
+      ft += 0.006;
+      fctx.clearRect(0, 0, fw, fh);
+      var keys = ["pro", "wood", "game"], gap = fh / (LINES - 3);
+      fctx.lineWidth = 1.5;
+      for (var i = -2; i < LINES; i++) {
+        var baseY = i * gap;
+        fctx.beginPath();
+        for (var x = 0; x <= fw + 24; x += 24) {
+          var dx = x - fmouse.x, dy = baseY - fmouse.y, d = Math.sqrt(dx * dx + dy * dy);
+          var bend = d < 220 ? (1 - d / 220) * 34 : 0;
+          var y = baseY + Math.sin(x * 0.003 + ft + i * 0.5) * 30 + Math.cos(x * 0.007 - ft * 0.7 + i) * 12 + bend;
+          if (x === 0) fctx.moveTo(x, y); else fctx.lineTo(x, y);
+        }
+        fctx.globalAlpha = 0.2 * (1 - fmix);
+        fctx.strokeStyle = fcol[keys[(i + 2) % 3]] || "#888";
+        fctx.stroke();
+        if (fmix > 0.01) {
+          fctx.globalAlpha = 0.3 * fmix;
+          fctx.strokeStyle = fcol[lastHov] || "#888";
+          fctx.stroke();
+        }
+      }
+      fctx.globalAlpha = 1;
+      requestAnimationFrame(fdraw);
+    }
+    fdraw();
+  }
 })();

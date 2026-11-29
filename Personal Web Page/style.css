@@ -9,6 +9,10 @@
   --wood: #9c5a25;     /* woodworking (matches the woodworking page) */
   --wood-surface: #f7ead9;
   --wood-grain: rgba(156, 90, 37, .11);
+  --pro-surface: #eaf0fd;
+  --pro-line: rgba(36, 71, 214, .13);
+  --game-surface: #fdeeea;
+  --game-line: rgba(212, 69, 46, .09);
   --game: #d4452e;     /* game */
   --focus: #12213a;
   --font-head: "Bricolage Grotesque", "Segoe UI", sans-serif;
@@ -25,6 +29,10 @@
   --wood: #d98a48;
   --wood-surface: #2b2018;
   --wood-grain: rgba(217, 138, 72, .12);
+  --pro-surface: #16264d;
+  --pro-line: rgba(127, 155, 255, .16);
+  --game-surface: #2b1c22;
+  --game-line: rgba(255, 138, 112, .10);
   --game: #ff8a70;
   --focus: #e8eef8;
 }
@@ -368,3 +376,58 @@ main {
 :root[data-hover="game"] { --hov: var(--game); }
 :root[data-hover] .blob { background: color-mix(in srgb, var(--hov) 80%, var(--own)); opacity: .36; }
 :root[data-hover][data-theme="dark"] .blob { opacity: .27; }
+
+/* ================= Round 6: each door gets its own theme ================= */
+/* wood: vertical grain that drifts when you hover (tiles are exact multiples, so it loops without seams) */
+.door-wood {
+  background:
+    linear-gradient(90deg, var(--wood-grain) 1px, transparent 1px) 0 0 / 33px 100%,
+    linear-gradient(90deg, var(--wood-grain) 2px, transparent 2px) 14px 0 / 71px 100%,
+    var(--wood-surface);
+}
+.door-wood:hover { animation: grain 6s linear infinite; }
+@keyframes grain { to { background-position: 33px 0, 85px 0, 0 0; } }
+
+/* About me: blueprint grid with corner mark; the grid pans on hover */
+.door-pro {
+  background:
+    linear-gradient(var(--pro-line) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, var(--pro-line) 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(color-mix(in srgb, var(--pro) 24%, transparent) 1px, transparent 1px) 0 0 / 100px 100px,
+    linear-gradient(90deg, color-mix(in srgb, var(--pro) 24%, transparent) 1px, transparent 1px) 0 0 / 100px 100px,
+    var(--pro-surface);
+}
+.door-pro::before {
+  content: ""; position: absolute; top: 14px; right: 14px; width: 22px; height: 22px;
+  border: 2px solid var(--pro); border-left: 0; border-bottom: 0; opacity: .75; pointer-events: none;
+}
+.door-pro:hover { animation: blueprint 5s linear infinite; }
+@keyframes blueprint { to { background-position: 20px 20px, 20px 20px, 100px 100px, 100px 100px, 0 0; } }
+
+/* Game: pixel grid + CRT scanlines, a little pixel alien, and PRESS START on hover */
+.door-game {
+  background:
+    linear-gradient(var(--game-line) 1px, transparent 1px) 0 0 / 100% 4px,
+    linear-gradient(90deg, var(--game-line) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(var(--game-line) 1px, transparent 1px) 0 0 / 16px 16px,
+    var(--game-surface);
+}
+.door-game::before {
+  content: ""; position: absolute; top: 28px; right: 84px; width: 8px; height: 8px;
+  background: var(--game); pointer-events: none;
+  box-shadow: 0px 0px 0 var(--game),32px 0px 0 var(--game),8px 8px 0 var(--game),24px 8px 0 var(--game),0px 16px 0 var(--game),8px 16px 0 var(--game),16px 16px 0 var(--game),24px 16px 0 var(--game),32px 16px 0 var(--game),-8px 24px 0 var(--game),0px 24px 0 var(--game),16px 24px 0 var(--game),32px 24px 0 var(--game),40px 24px 0 var(--game),-8px 32px 0 var(--game),0px 32px 0 var(--game),8px 32px 0 var(--game),16px 32px 0 var(--game),24px 32px 0 var(--game),32px 32px 0 var(--game),40px 32px 0 var(--game),-8px 40px 0 var(--game),8px 40px 0 var(--game),24px 40px 0 var(--game),40px 40px 0 var(--game);
+}
+.door-game:hover::before, .door-game:focus-visible::before { animation: shuffle .9s steps(1) infinite; }
+@keyframes shuffle { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(8px, 8px); } }
+.door-game:hover { animation: scan 1s linear infinite; }
+@keyframes scan { to { background-position: 0 4px, 0 0, 0 0, 0 0; } }
+.door-game:hover .door-tag::after, .door-game:focus-visible .door-tag::after {
+  content: "  \25AE PRESS START"; animation: blink 1s steps(1) infinite;
+}
+
+/* living background canvas (drawn by script.js) */
+.flow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .door, .door::before { animation: none !important; }
+}
