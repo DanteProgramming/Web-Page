@@ -1,3 +1,4 @@
+/* FILE: public_html/script.js  |  effects of the HOMEPAGE (and the 404 page). Used by index.html and 404.html. */
 /* script.js: homepage behavior
    Paths for your three links are set in index.html (look for the TODO
    comments on each <a class="door"> tag). Nothing needs editing here. */
@@ -378,65 +379,71 @@
     });
   }
 
-  /* ---------- 10. Living background: flowing lines in the three theme colors.
-          They bend around your cursor and turn toward the color of the door you hover. ---------- */
+  /* ---------- 10. Living background: a drifting network of glowing nodes in the three theme colors.
+          Nodes link up when close, get nudged by your cursor, and turn the color of the door you hover. ---------- */
   if (!reduce) {
-    var flow = document.createElement("canvas");
-    flow.className = "flow";
-    flow.setAttribute("aria-hidden", "true");
+    var net = document.createElement("canvas");
+    net.className = "flow";
+    net.setAttribute("aria-hidden", "true");
     var bgEl = document.querySelector(".bg");
-    if (bgEl) bgEl.parentNode.insertBefore(flow, bgEl.nextSibling); else document.body.insertBefore(flow, document.body.firstChild);
+    if (bgEl) bgEl.parentNode.insertBefore(net, bgEl.nextSibling); else document.body.insertBefore(net, document.body.firstChild);
 
-    var fctx = flow.getContext("2d"), fdpr = Math.min(window.devicePixelRatio || 1, 2);
-    var fw = 0, fh = 0, ft = 0, fmix = 0, fframe = 0, fcol = {}, lastHov = "pro", fmouse = { x: -999, y: -999 };
-    var LINES = 14;   /* number of flowing lines */
+    var nctx = net.getContext("2d"), ndpr = Math.min(window.devicePixelRatio || 1, 2);
+    var nw = 0, nh = 0, nmix = 0, nframe = 0, ncol = {}, nlast = "pro", nm = { x: -999, y: -999 }, nodes = [];
+    var NODES = 46, LINK = 140;   /* how many nodes, and how close they must be to connect */
 
-    function fsize() {
-      fw = window.innerWidth; fh = window.innerHeight;
-      flow.width = fw * fdpr; flow.height = fh * fdpr;
-      fctx.setTransform(fdpr, 0, 0, fdpr, 0, 0);
-    }
-    fsize();
-    window.addEventListener("resize", fsize);
-    window.addEventListener("pointermove", function (e) {
-      if (e.pointerType === "mouse") { fmouse.x = e.clientX; fmouse.y = e.clientY; }
-    });
-
-    function fcolors() {
-      var cs = getComputedStyle(root);
-      ["pro", "wood", "game"].forEach(function (k) { fcol[k] = cs.getPropertyValue("--" + k).trim(); });
-    }
-
-    function fdraw() {
-      if (fframe++ % 90 === 0) fcolors();
-      var hov = root.getAttribute("data-hover");
-      if (hov) lastHov = hov;
-      fmix += ((hov ? 1 : 0) - fmix) * 0.05;
-      ft += 0.006;
-      fctx.clearRect(0, 0, fw, fh);
-      var keys = ["pro", "wood", "game"], gap = fh / (LINES - 3);
-      fctx.lineWidth = 1.5;
-      for (var i = -2; i < LINES; i++) {
-        var baseY = i * gap;
-        fctx.beginPath();
-        for (var x = 0; x <= fw + 24; x += 24) {
-          var dx = x - fmouse.x, dy = baseY - fmouse.y, d = Math.sqrt(dx * dx + dy * dy);
-          var bend = d < 220 ? (1 - d / 220) * 34 : 0;
-          var y = baseY + Math.sin(x * 0.003 + ft + i * 0.5) * 30 + Math.cos(x * 0.007 - ft * 0.7 + i) * 12 + bend;
-          if (x === 0) fctx.moveTo(x, y); else fctx.lineTo(x, y);
-        }
-        fctx.globalAlpha = 0.2 * (1 - fmix);
-        fctx.strokeStyle = fcol[keys[(i + 2) % 3]] || "#888";
-        fctx.stroke();
-        if (fmix > 0.01) {
-          fctx.globalAlpha = 0.3 * fmix;
-          fctx.strokeStyle = fcol[lastHov] || "#888";
-          fctx.stroke();
-        }
+    function nsize() {
+      nw = window.innerWidth; nh = window.innerHeight;
+      net.width = nw * ndpr; net.height = nh * ndpr;
+      nctx.setTransform(ndpr, 0, 0, ndpr, 0, 0);
+      if (!nodes.length) for (var i = 0; i < NODES; i++) {
+        nodes.push({ x: Math.random() * nw, y: Math.random() * nh, vx: (Math.random() - 0.5) * 0.35,
+                     vy: (Math.random() - 0.5) * 0.35, r: 2 + Math.random() * 2.5, k: ["pro", "wood", "game"][i % 3] });
       }
-      fctx.globalAlpha = 1;
-      requestAnimationFrame(fdraw);
     }
-    fdraw();
+    nsize();
+    window.addEventListener("resize", nsize);
+    window.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") { nm.x = e.clientX; nm.y = e.clientY; } });
+
+    function ncolors() {
+      var cs = getComputedStyle(root);
+      ["pro", "wood", "game"].forEach(function (k) { ncol[k] = cs.getPropertyValue("--" + k).trim(); });
+    }
+    function npass(scale, pick) {
+      if (scale < 0.01) return;
+      for (var i = 0; i < nodes.length; i++) {
+        var a = nodes[i];
+        for (var j = i + 1; j < nodes.length; j++) {
+          var b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+          if (d2 < LINK * LINK) {
+            nctx.globalAlpha = (1 - Math.sqrt(d2) / LINK) * 0.3 * scale;
+            nctx.strokeStyle = pick(a);
+            nctx.beginPath(); nctx.moveTo(a.x, a.y); nctx.lineTo(b.x, b.y); nctx.stroke();
+          }
+        }
+        nctx.globalAlpha = 0.55 * scale; nctx.fillStyle = pick(a);
+        nctx.beginPath(); nctx.arc(a.x, a.y, a.r, 0, 6.283); nctx.fill();
+      }
+    }
+    function ndraw() {
+      if (nframe++ % 90 === 0) ncolors();
+      var hov = root.getAttribute("data-hover");
+      if (hov) nlast = hov;
+      nmix += ((hov ? 1 : 0) - nmix) * 0.05;
+      nctx.clearRect(0, 0, nw, nh);
+      nodes.forEach(function (n) {
+        var dx = n.x - nm.x, dy = n.y - nm.y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 130 && d > 0) { n.x += (dx / d) * (130 - d) * 0.02; n.y += (dy / d) * (130 - d) * 0.02; }
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < -10) n.x = nw + 10; if (n.x > nw + 10) n.x = -10;
+        if (n.y < -10) n.y = nh + 10; if (n.y > nh + 10) n.y = -10;
+      });
+      nctx.lineWidth = 1;
+      npass(1 - nmix, function (n) { return ncol[n.k] || "#888"; });
+      npass(nmix, function () { return ncol[nlast] || "#888"; });
+      nctx.globalAlpha = 1;
+      requestAnimationFrame(ndraw);
+    }
+    ndraw();
   }
 })();

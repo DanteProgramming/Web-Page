@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- FILE: public_html/Professional Website/index.html  |  PROFESSIONAL page. Own style.css + script.js in this folder, plus ../_shared/theme.css and ../_shared/effects.js. -->
+<html lang="en" data-kind="pro">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dante Luglio | IT &amp; Game Programming</title>
 <meta name="description" content="Portfolio of Dante Luglio, NJIT Information Technology student with a Game Programming minor and Air Force ROTC cadet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../_shared/theme.css">
 </head>
 <body>
 
@@ -33,7 +38,7 @@
   <div class="header-left">
     <!-- ===== BACK BUTTON: set href to your main homepage. "../" works if this folder sits directly inside public_html ===== -->
     <a class="back-home" href="../" aria-label="Back to main homepage">&larr; Home</a>
-    <a class="brand" href="#top">Dante Luglio</a>
+    <a class="brand" href="#top" data-fx="decode">Dante Luglio</a>
   </div>
   <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav" class="nav">
@@ -43,6 +48,8 @@
     <a href="#leadership">Leadership</a>
     <a href="#contact">Contact</a>
   </nav>
+  <!-- theme button: effects.js fills in the sun/moon icon -->
+  <button id="theme-toggle" type="button" aria-label="Switch color theme"></button>
 </header>
 
 <main id="top">
@@ -55,8 +62,8 @@
       <p>Information Technology student at NJIT with a Game Programming minor, and a contracted Air Force ROTC cadet. Looking for a software engineering internship for Summer 2027.</p>
       <div class="actions">
         <a class="btn primary" href="#projects">See my projects</a>
-        <!-- RESUME FILE: keep Dante_Luglio_Resume.docx in the same folder as this page, or change the filename here -->
-        <a class="btn" href="Dante_Luglio_Resume.docx" download>Download resume</a>
+        <!-- RESUME FILE: keep Dante_Luglio_Resume.pdf in the same folder as this page, or change the filename here -->
+        <a class="btn" href="Dante_Luglio_Resume.pdf" download>Download resume</a>
       </div>
     </div>
 
@@ -215,5 +222,6 @@
 </footer>
 
 <script src="script.js"></script>
+<script src="../_shared/effects.js"></script>
 </body>
 </html>

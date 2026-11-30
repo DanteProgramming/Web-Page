@@ -126,10 +126,35 @@ var GAMES = [
     body.appendChild(el("h2", "card-title", game.title));
     if (game.text) body.appendChild(el("p", "card-text", game.text));
     body.appendChild(el("span", "card-go",
-      playable ? (/^https?:\/\//i.test(game.url) ? "Play (opens in new tab)" : "Play now") : "Not playable online"));
+      playable ? (/^https?:\/\//i.test(game.url) ? "\u25B6 PRESS START (new tab)" : "\u25B6 PRESS START") : "NOT PLAYABLE ONLINE"));
     card.appendChild(body);
 
     item.appendChild(card);
     list.appendChild(item);
   });
+})();
+
+
+/* ---------- Arcade score: hover a game +100, click one +500. Your best score is remembered. ---------- */
+(function () {
+  "use strict";
+  var scoreEl = document.getElementById("score"), hiEl = document.getElementById("hi"), list = document.getElementById("games");
+  if (!scoreEl || !list) return;
+  var score = 0, hi = 9999;
+  try { hi = Math.max(9999, parseInt(localStorage.getItem("game-hi"), 10) || 0); } catch (e) {}
+  function show() {
+    scoreEl.textContent = String(score).padStart(6, "0");
+    hiEl.textContent = String(hi).padStart(6, "0");
+  }
+  function add(n) {
+    score += n;
+    if (score > hi) { hi = score; try { localStorage.setItem("game-hi", hi); } catch (e) {} }
+    show();
+  }
+  show();
+  list.addEventListener("mouseover", function (e) {
+    var c = e.target.closest(".card");
+    if (c && !c.contains(e.relatedTarget)) add(100);
+  });
+  list.addEventListener("click", function (e) { if (e.target.closest(".card")) add(500); });
 })();

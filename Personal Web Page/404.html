@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!-- FILE: public_html/404.html  |  "Wrong door" page. Reuses the homepage style.css + script.js. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- IMPORTANT: this makes style.css, script.js and every link work no matter how deep the
+       broken URL was. It must be the address of the folder that holds your homepage's
+       index.html, style.css and script.js. Keep the trailing slash. -->
+  <base href="https://web.njit.edu/~dpl6/">
+  <title>404 | Wrong door</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#101a2c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='22' y='8' width='56' height='84' rx='8' fill='%23d4452e'/%3E%3Ccircle cx='65' cy='52' r='6' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=8">
+  <style>
+    /* 404-only tweaks: three equal doors instead of one big one */
+    .lost .destinations { grid-template-columns: repeat(3, 1fr); grid-template-areas: "pro class game"; }
+    .lost .door, .lost .door-game { min-height: 12rem; }
+    .lost .door-game .door-title { font-size: 1.75rem; letter-spacing: 0; }
+    .errcode { margin: 0 0 .5rem; font-family: var(--font-head); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--game); }
+    .lost .hero h1 { font-size: clamp(3.5rem, 15vw, 10rem); }
+    #path { padding: .1em .4em; border: 1.5px dashed var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); word-break: break-all; }
+    .home-link { display: inline-block; margin: 0 0 2.5rem; color: var(--ink); font-weight: 500; text-underline-offset: 4px; }
+    .home-link:hover { color: var(--game); }
+    @media (max-width: 760px) { .lost .destinations { grid-template-columns: 1fr; grid-template-areas: "game" "pro" "class"; } }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+  <header class="top">
+    <a class="mark" href="./" style="text-decoration:none;color:inherit">Dante P. Luglio</a>
+    <div class="controls"><button id="theme-toggle" class="theme-toggle theme-icon" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="moon-mask"><rect width="24" height="24" fill="#fff"/><circle class="moon-cut" cx="12" cy="12" r="7" fill="#000"/></mask><g mask="url(#moon-mask)"><circle class="sun-core" cx="12" cy="12" r="9" fill="currentColor"/></g><g class="sun-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="20.40" y1="12.00" x2="22.80" y2="12.00"/><line x1="17.94" y1="17.94" x2="19.64" y2="19.64"/><line x1="12.00" y1="20.40" x2="12.00" y2="22.80"/><line x1="6.06" y1="17.94" x2="4.36" y2="19.64"/><line x1="3.60" y1="12.00" x2="1.20" y2="12.00"/><line x1="6.06" y1="6.06" x2="4.36" y2="4.36"/><line x1="12.00" y1="3.60" x2="12.00" y2="1.20"/><line x1="17.94" y1="6.06" x2="19.64" y2="4.36"/></g><g class="stars" fill="currentColor"><circle cx="19.5" cy="17" r="1"/><circle cx="16" cy="21" r=".7"/></g></svg></button></div>
+  </header>
+
+  <main class="lost">
+    <section class="hero">
+      <p class="errcode">Error 404</p>
+      <h1>Wrong door.</h1>
+      <p class="lede">
+        You knocked on <code id="path">this address</code>, but nothing answered.
+        Try one of these doors instead.
+      </p>
+      <p class="hint">Psst: this headline reacts to your mouse, too.</p>
+    </section>
+
+    <p><a class="home-link" href="./">&larr; Back to the homepage</a></p>
+
+    <nav class="destinations" aria-label="Pages you might want">
+      <a class="door door-pro" href="https://web.njit.edu/~dpl6/Professional%20Website/" data-label="Professional site">
+        <span class="door-tag">Professional</span>
+        <span class="door-title">About me</span>
+        <span class="door-go">Visit site</span>
+      </a>
+      <a class="door door-wood" href="https://web.njit.edu/~dpl6/Woodworking%20Page/" data-label="Woodworking">
+        <span class="door-tag">Craft</span>
+        <span class="door-title">Woodworking</span>
+        <span class="door-go">Visit the shop</span>
+      </a>
+      <a class="door door-game" href="https://web.njit.edu/~dpl6/Game/" data-label="Browser game">
+        <span class="door-tag">Play</span>
+        <span class="door-title">Play the game</span>
+        <span class="door-go">Start playing</span>
+      </a>
+    </nav>
+  </main>
+
+  <footer class="foot">
+    <span>&copy; <span id="year">2026</span> Dante P. Luglio</span>
+    <span class="foot-links"><a href="mailto:blaze91797@gmail.com">Email</a><a href="https://github.com/DanteProgramming" target="_blank" rel="noopener">GitHub</a></span>
+  </footer>
+
+  <script src="script.js?v=8"></script>
+  <script>
+    /* show the address the visitor tried (textContent keeps it safe) */
+    (function () {
+      var el = document.getElementById("path");
+      if (el && location.pathname && location.pathname !== "/") el.textContent = location.pathname;
+    })();
+  </script>
+</body>
+</html>

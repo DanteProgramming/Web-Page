@@ -153,3 +153,39 @@ a.card:hover { transform: translateY(-3px); border-color: var(--accent); }
   .card { transition: none; }
   a.card:hover { transform: none; }
 }
+
+
+/* ============================================================
+   ARCADE REDESIGN (Games page)
+   Pixel font, chunky stepped shadows, scanline thumbnails, score HUD.
+   ============================================================ */
+:root { --pixel: "Press Start 2P", ui-monospace, Consolas, monospace; }
+
+.hero h1 {
+  font-family: var(--pixel); font-weight: 400; letter-spacing: 0; line-height: 1.2;
+  font-size: clamp(2.2rem, 10vw, 6rem);
+  text-shadow: 5px 5px 0 var(--fx2, #e8a000), 10px 10px 0 color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.hud { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem; font: 400 .7rem/1 var(--pixel); }
+.hud b { font-weight: 400; color: var(--accent); }
+.hud .coin { color: var(--accent); animation: gblink 1.1s steps(1) infinite; }
+@keyframes gblink { 50% { opacity: 0; } }
+
+.games { counter-reset: player; }
+.games li { counter-increment: player; }
+.card { border: 3px solid var(--ink); border-radius: 0; background: var(--surface); box-shadow: 6px 6px 0 var(--accent);
+  transition: transform .1s steps(2), box-shadow .1s steps(2), border-color .1s; }
+a.card:hover, a.card:focus-visible { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--accent); border-color: var(--accent); }
+a.card:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 var(--accent); }
+.card.static { border-style: dashed; box-shadow: none; }
+.thumb { position: relative; border-radius: 0; border-bottom: 3px solid var(--ink); font-family: var(--pixel); font-size: 3rem; }
+.thumb::before { content: "P" counter(player); position: absolute; top: 10px; left: 10px; z-index: 2;
+  font: 400 .65rem/1 var(--pixel); padding: .5rem; background: var(--ink); color: var(--surface); }
+.thumb::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .16) 2px 3px); }
+.card-title { font: 400 1rem/1.5 var(--pixel); }
+.card-meta { font: 400 .62rem/1.4 var(--pixel); letter-spacing: .04em; }
+.card-go { font: 400 .68rem/1.5 var(--pixel); text-decoration: none; }
+a.card:hover .card-go { animation: gblink 1s steps(1) infinite; }
+.foot::after { content: "  INSERT COIN TO CONTINUE"; margin-left: 1rem; font: 400 .62rem var(--pixel); color: var(--accent); animation: gblink 1.2s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .hud .coin, .foot::after, a.card:hover .card-go { animation: none; } .card { transition: none; } }
