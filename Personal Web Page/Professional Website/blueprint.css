@@ -1,0 +1,61 @@
+/* FILE: Professional Website/blueprint.css | About me page: blueprint look. Loads AFTER style.css and only adds to it. */
+/* ============================================================
+   BLUEPRINT REDESIGN (About me page)
+   Technical-drawing look: numbered sections, "FIG." labels, corner marks, grid.
+   Colors come from the variables at the top of this file and _shared/theme.css.
+   ============================================================ */
+body { font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, .brand { font-family: "Bricolage Grotesque", "Segoe UI", sans-serif; }
+h1 { letter-spacing: -.04em; }
+
+/* hero: drafting grid + a mono caption above the name */
+.hero {
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.hero-text::before {
+  content: "// IT  /  GAME PROGRAMMING  /  AIR FORCE ROTC";
+  display: block; margin-bottom: 1.1rem;
+  font: 500 .8rem "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .14em; color: var(--amber);
+}
+
+/* numbered sections with a dimension line after each heading */
+main { counter-reset: sec; }
+.section h2 { counter-increment: sec; display: flex; align-items: center; gap: .9rem; }
+.section h2::before {
+  content: "0" counter(sec);
+  font: 500 .8rem "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .14em;
+  color: var(--sky); border: 1.5px solid currentColor; padding: .25rem .5rem; border-radius: 3px;
+}
+.section h2::after {
+  content: ""; flex: 1; height: 12px; min-width: 40px; transform-origin: left;
+  border-left: 1.5px solid var(--line); border-right: 1.5px solid var(--line);
+  background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1.5px no-repeat;
+  transition: transform .8s ease .15s;
+}
+
+/* project cards look like drawing sheets */
+.cards { counter-reset: fig; }
+.card { position: relative; counter-increment: fig; border: 1.5px solid var(--line); border-radius: 4px; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.card::before, .card::after { content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--sky); pointer-events: none; }
+.card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.card h3::before {
+  content: "FIG. " counter(fig); display: block; margin-bottom: .35rem;
+  font: 500 .72rem "IBM Plex Mono", ui-monospace, Consolas, monospace; letter-spacing: .14em; color: var(--sky);
+}
+.card:hover { transform: translateY(-4px); border-color: var(--sky); box-shadow: 0 14px 30px rgba(14, 27, 51, .14); }
+.meta { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: .8rem; }
+.tags li { font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace; font-size: .78rem; border-radius: 3px; border-style: dashed; transition: border-color .15s, color .15s, transform .15s; }
+.tags li:hover { border-color: var(--sky); color: var(--sky); transform: translateY(-2px); }
+.photo { border-radius: 3px; }
+
+/* scroll reveal (class added by script.js) */
+.js-rv .card, .js-rv .skills > div, .js-rv .gallery .photo, .js-rv .section h2 { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+.js-rv .in, .js-rv .section h2.in { opacity: 1; transform: none; }
+.js-rv .card.in:hover { transform: translateY(-4px); }
+.js-rv .section h2::after { transform: scaleX(0); }
+.js-rv .section h2.in::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .card, .tags li { transition: none; } }

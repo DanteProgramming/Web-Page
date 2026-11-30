@@ -9,8 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="../_shared/theme.css">
+<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="../_shared/theme.css?v=9">
+<link rel="stylesheet" href="blueprint.css?v=9"> <!-- About me blueprint look: loads after style.css -->
 </head>
 <body>
 
@@ -37,7 +38,7 @@
 <header class="site-header">
   <div class="header-left">
     <!-- ===== BACK BUTTON: set href to your main homepage. "../" works if this folder sits directly inside public_html ===== -->
-    <a class="back-home" href="../" aria-label="Back to main homepage">&larr; Home</a>
+    <a class="back-home" href="https://web.njit.edu/~dpl6/" aria-label="Back to main homepage">&larr; Home</a>
     <a class="brand" href="#top" data-fx="decode">Dante Luglio</a>
   </div>
   <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -70,7 +71,7 @@
     <!-- PICTURE SLOT 1: HEADSHOT -->
     <figure class="photo portrait" data-label="Add your headshot">
       <!-- ===== PICTURE LINK GOES HERE (headshot) ===== -->
-      <img src="" alt="Portrait of Dante Luglio">
+      <img src="Headshot.jpg" alt="Portrait of Dante Luglio">
     </figure>
   </section>
 
@@ -117,7 +118,7 @@
         <!-- PICTURE SLOT 4: RASPBERRY PI PROJECT -->
         <figure class="photo landscape" data-label="Add a Raspberry Pi photo">
           <!-- ===== PICTURE LINK GOES HERE (Raspberry Pi assistant photo) ===== -->
-          <img src="" alt="Raspberry Pi AI voice assistant setup">
+          <img src="RaspPi" alt="Raspberry Pi AI voice assistant setup">
         </figure>
         <h3>Raspberry Pi AI voice assistant</h3>
         <p class="meta">June 2026 &nbsp;|&nbsp; Personal project</p>
@@ -173,7 +174,7 @@
     <!-- PICTURE SLOT 5: ROTC PHOTO -->
     <figure class="photo landscape" data-label="Add an ROTC photo">
       <!-- ===== PICTURE LINK GOES HERE (ROTC photo) ===== -->
-      <img src="" alt="Dante at an Air Force ROTC event">
+      <img src="Reward.JPEG" alt="Dante at an Air Force ROTC event">
     </figure>
   </section>
 
@@ -185,13 +186,13 @@
       <!-- PICTURE SLOT 6: GALLERY 1 -->
       <figure class="photo square" data-label="Add photo 1">
         <!-- ===== PICTURE LINK GOES HERE (gallery photo 1) ===== -->
-        <img src="" alt="Gallery photo 1">
+        <img src="Marching.jpg" alt="Gallery photo 1">
       </figure>
 
       <!-- PICTURE SLOT 7: GALLERY 2 -->
       <figure class="photo square" data-label="Add photo 2">
         <!-- ===== PICTURE LINK GOES HERE (gallery photo 2) ===== -->
-        <img src="" alt="Gallery photo 2">
+        <img src="DuneClimb" alt="Gallery photo 2">
       </figure>
 
       <!-- PICTURE SLOT 8: GALLERY 3 -->
@@ -221,7 +222,8 @@
   <p>&copy; <span id="year">2026</span> Dante Luglio</p>
 </footer>
 
-<script src="script.js"></script>
-<script src="../_shared/effects.js"></script>
+<script src="script.js?v=9"></script>
+<script src="blueprint.js?v=9"></script> <!-- scroll reveal: loads after script.js -->
+<script src="../_shared/effects.js?v=9"></script>
 </body>
 </html>
