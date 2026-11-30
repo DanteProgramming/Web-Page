@@ -1,4 +1,225 @@
-/* FILE: Game/arcade.css | Games page: arcade look. Loads AFTER style.css and only adds to it. */
+/* FILE: Game/style.css | GAMES page: every style for this page (arcade look, dark mode, sun/moon button). */
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #e9eef3;
+  --surface: #ffffff;
+  --ink: #12213a;
+  --muted: #4a5a73;
+  --line: #c3cfdc;
+  --accent: #d4452e;
+  --on-accent: #ffffff;
+  --focus: #12213a;
+  --font-head: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+:root[data-theme="dark"] {
+  --bg: #101a2c;
+  --surface: #182540;
+  --ink: #e8eef8;
+  --muted: #a9b7cd;
+  --line: #2c3d5e;
+  --accent: #ff8a70;
+  --on-accent: #101a2c;
+  --focus: #e8eef8;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--surface); padding: .5rem 1rem; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 10; }
+ul { list-style: none; margin: 0; padding: 0; }
+
+/* ---------- Header ---------- */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem clamp(1.25rem, 5vw, 4rem);
+}
+.back {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: .35rem 1rem;
+}
+.back:hover { border-color: var(--ink); }
+.theme-toggle {
+  font: inherit;
+  font-size: .9375rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: .35rem 1rem;
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--ink); }
+
+/* ---------- Layout ---------- */
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 5vw, 4rem) 3rem;
+}
+.hero { padding: clamp(1.5rem, 6vw, 4rem) 0 2rem; }
+.hero h1 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: clamp(4rem, 17vw, 9rem);
+  line-height: .9;
+  letter-spacing: -0.04em;
+}
+.lede { max-width: 34rem; margin: 1.5rem 0 0; color: var(--muted); }
+
+/* ---------- Game cards ---------- */
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1.25rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .15s ease, border-color .15s ease;
+}
+a.card:hover { transform: translateY(-3px); border-color: var(--accent); }
+
+.thumb {
+  aspect-ratio: 16 / 9;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 4rem;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.card-body { display: flex; flex-direction: column; gap: .5rem; padding: 1.25rem; flex: 1; }
+.card-meta { color: var(--muted); font-size: .875rem; text-transform: uppercase; letter-spacing: .06em; }
+.card-title { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 1.5rem; line-height: 1.15; }
+.card-text { margin: 0; color: var(--muted); flex: 1; }
+.card-go { margin-top: .5rem; font-weight: 500; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Entries that cannot be played online */
+.card.static { border-style: dashed; }
+.card.static .thumb { background: var(--line); color: var(--muted); }
+.card.static .card-go { color: var(--muted); text-decoration: none; }
+
+.path-notice {
+  padding: .75rem 1rem;
+  border: 1.5px dashed var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: .9375rem;
+}
+
+/* ---------- Footer ---------- */
+.foot {
+  padding: 1.5rem clamp(1.25rem, 5vw, 4rem);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .9375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card { transition: none; }
+  a.card:hover { transform: none; }
+}
+
+
+/* ===== Shared page theme: background, theme button, effects ===== */
+/* theme.css: shared look for the Professional and Game pages.
+   This page sets <html data-kind="game"> to switch these on. */
+html[data-kind="game"] { --fx: #d4452e; --fx2: #e8a000; --fxl: rgba(212,69,46,.10); }
+html[data-kind="game"][data-theme="dark"] { --fx: #ff8a70; --fx2: #ffd23f; --fxl: rgba(255,138,112,.11); }
+
+/* ----- animated themed background (behind everything) ----- */
+.fx-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.fx-bg::before { content: ""; position: absolute; inset: 0; }
+.fx-blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: .22;
+  background: var(--fx); animation: fxdrift 26s ease-in-out infinite alternate; }
+.fx-blob.a { left: -14vmax; top: -16vmax; }
+.fx-blob.b { right: -16vmax; bottom: -20vmax; background: var(--fx2); animation-duration: 32s; animation-delay: -9s; }
+@keyframes fxdrift { 50% { transform: translate(6vw, 5vh) scale(1.12); } 100% { transform: translate(-4vw, 8vh) scale(.95); } }
+
+
+/* game: pixel grid + CRT scanlines + a slow "screen roll" band */
+html[data-kind="game"] .fx-bg::before {
+  background:
+    linear-gradient(var(--fxl) 1px, transparent 1px) 0 0 / 100% 4px,
+    linear-gradient(90deg, var(--fxl) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(var(--fxl) 1px, transparent 1px) 0 0 / 32px 32px;
+}
+html[data-kind="game"] .fx-bg::after { content: ""; position: absolute; left: 0; right: 0; top: -24vh; height: 24vh;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--fx) 10%, transparent), transparent);
+  animation: fxroll 8s linear infinite; }
+@keyframes fxroll { to { transform: translateY(150vh); } }
+
+/* ----- sun / moon theme button ----- */
+.fx-theme { width: 2.5rem; height: 2.5rem; padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  background: transparent; color: var(--ink); border: 1.5px solid color-mix(in srgb, currentColor 30%, transparent); }
+.fx-theme:hover { border-color: currentColor; }
+.fx-theme svg { width: 1.45rem; height: 1.45rem; transition: transform .5s cubic-bezier(.3,1.5,.5,1); }
+.fx-theme:hover svg { transform: rotate(25deg) scale(1.12); }
+.sun-core { transform-origin: 12px 12px; transform: scale(.67); transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
+.moon-cut { transform: translate(14px,-14px); transition: transform .5s ease; }
+.sun-rays { transform-origin: 12px 12px; transition: transform .5s cubic-bezier(.3,1.4,.5,1), opacity .3s; }
+.stars { opacity: 0; transition: opacity .4s .15s; }
+[data-theme="dark"] .sun-core { transform: scale(1); }
+[data-theme="dark"] .moon-cut { transform: translate(5px,-4px); }
+[data-theme="dark"] .sun-rays { transform: rotate(90deg) scale(0); opacity: 0; }
+[data-theme="dark"] .stars { opacity: 1; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+
+/* ----- effect layers ----- */
+.fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+.fx-hair { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 5; opacity: 0; transition: opacity .2s;
+  background: color-mix(in srgb, var(--fx) 40%, transparent); }
+.fx-hair.h { width: 100vw; height: 1px; } .fx-hair.v { width: 1px; height: 100vh; }
+.fx-coord { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 5; opacity: 0; font: 12px/1 ui-monospace, Consolas, monospace; color: var(--fx); }
+.fx-live .fx-hair, .fx-live .fx-coord { opacity: 1; }
+
+/* name / title decode effect */
+.fxch { display: inline-block; white-space: pre; }
+.fx-on .fxch { animation: fxwave .75s cubic-bezier(.3,1.5,.5,1) both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes fxwave { 40% { transform: translateY(-10px) rotate(-8deg) scale(1.25); color: var(--fx2);
+  text-shadow: -2px 0 var(--fx), 2px 0 var(--fx2); } }
+
+@media (prefers-reduced-motion: reduce) { .fx-bg *, .fx-bg::before, .fx-bg::after { animation: none !important; } }
+
+/* Professional page header: nav + theme button sit together on the right */
+@media (max-width: 800px) {  }
+
 /* ============================================================
    ARCADE REDESIGN (Games page)
    Pixel font, chunky stepped shadows, scanline thumbnails, score HUD.
