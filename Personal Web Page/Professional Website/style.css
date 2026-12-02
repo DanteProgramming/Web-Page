@@ -270,10 +270,54 @@ main { counter-reset: sec; }
 .tags li:hover { border-color: var(--sky); color: var(--sky); transform: translateY(-2px); }
 .photo { border-radius: 3px; }
 
-/* scroll reveal (class added by script.js) */
-.js-rv .card, .js-rv .skills > div, .js-rv .gallery .photo, .js-rv .section h2 { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
-.js-rv .in, .js-rv .section h2.in { opacity: 1; transform: none; }
-.js-rv .card.in:hover { transform: translateY(-4px); }
-.js-rv .section h2::after { transform: scaleX(0); }
-.js-rv .section h2.in::after { transform: scaleX(1); }
-@media (prefers-reduced-motion: reduce) { .card, .tags li { transition: none; } }
+/* SCROLL REVEAL ANIMATIONS */
+
+.js-rv .card,
+.js-rv .skills > div,
+.js-rv .gallery .photo,
+.js-rv .section h2 {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+        opacity 0.7s ease,
+        transform 0.7s ease;
+}
+
+/* Elements become visible when they enter the viewport */
+
+.js-rv .card.in,
+.js-rv .skills > div.in,
+.js-rv .gallery .photo.in,
+.js-rv .section h2.in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Preserve the card hover effect */
+
+.js-rv .card.in:hover {
+    transform: translateY(-4px);
+}
+
+/* Heading underline animation */
+
+.js-rv .section h2::after {
+    transform: scaleX(0);
+}
+
+.js-rv .section h2.in::after {
+    transform: scaleX(1);
+}
+
+/* Respect reduced-motion accessibility settings */
+
+@media (prefers-reduced-motion: reduce) {
+    .js-rv .card,
+    .js-rv .skills > div,
+    .js-rv .gallery .photo,
+    .js-rv .section h2 {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
