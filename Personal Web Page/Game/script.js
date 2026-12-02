@@ -19,35 +19,23 @@
    ================================================================ */
 
 var GAMES = [
-  /* ---- Example of something that can't be played online (delete the
-          comment marks around it to use it) ----
-  {
-    title: "My Quake Map",
-    year: "2025",
-    tag: "Quake",
-    text: "A custom Quake level. It needs the Quake engine, so it can't run in a browser.",
-    url: "",
-    image: "",
-    playable: false
-  },
-  */
 
   {
     title: "RAB 1.0",
     year: "2026",
     tag: "Unity",
-    text: "My first ever game, built in Unity.",
+    text: "My first ever game (15 min completion time)",
     url: "https://play.unity.com/en/games/bf800f28-3330-4508-b458-41edafe5a6b7/project-1-assignment-4",
-    image: "",
+    image: "RAB_SS.png",
     playable: true
   },
   {
-    title: "Hunting.Beta.1.0",
+    title: "Hunting.Beta.1.3",
     year: "2026-2027",
     tag: "Unity",
-    text: "Final Unity Project IT 201.",
+    text: "Final Unity Project IT 201. Currently being worked on (5 minute completion time)",
     url: "https://play.unity.com/en/games/bf800f28-3330-4508-b458-41edafe5a6b7/project-1-assignment-4",
-    image: "",
+    image: "HuntingGame_SS.png",
     playable: true
   }
 ];
