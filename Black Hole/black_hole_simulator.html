@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Black Hole Simulator — Solar System SIMULATOR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            space: {
+              950: '#04070c',
+              900: '#070c14',
+              850: '#0b121e',
+              800: '#101929',
+              750: '#162236',
+              700: '#1f2e47',
+            },
+            amberGold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom styling for sleek space simulator UI, sliders, and scrollbars */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #04070c;
+      color: #f1f5f9;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Subtle custom scrollbar for sidebars on smaller screens */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(7, 12, 20, 0.4);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.38);
+    }
+
+    /* Custom range input styling matching the amber-gold simulator sliders */
+    input[type="range"].sim-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].sim-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #fef3c7;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type="range"].sim-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      background: #fbbf24;
+    }
+
+    input[type="range"].sim-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #fef3c7;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    #glCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="bg-space-950 text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Main Full-Viewport Simulator Shell -->
+  <div id="appShell" class="relative w-screen h-screen overflow-hidden flex flex-col bg-space-950">
+
+    <!-- 1. TOP NAVIGATION BAR -->
+    <header class="relative z-30 h-12 shrink-0 flex items-center justify-between px-3 lg:px-5 bg-space-900/90 backdrop-blur-md border-b border-slate-800/80">
+      <!-- Brand Mark -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="relative w-7 h-7 rounded-full flex items-center justify-center bg-gradient-to-br from-amber-400/20 to-sky-500/10 border border-amber-400/30">
+          <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4.5" />
+            <ellipse cx="12" cy="12" rx="10" ry="3.8" transform="rotate(-18 12 12)" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-[11px] font-bold tracking-[0.14em] text-slate-100 uppercase">Solar System</div>
+          <div class="text-[9px] font-semibold tracking-[0.22em] text-slate-400 uppercase -mt-0.5">SIMULATOR</div>
+        </div>
+      </div>
+
+      <!-- Center Simulation Mode Tabs -->
+      <nav aria-label="Simulation Modes" class="hidden md:flex items-center gap-1 lg:gap-2">
+        <button type="button" data-mode-tab="Solar system" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3" />
+            <circle cx="12" cy="12" r="8" stroke-dasharray="2 2" />
+          </svg>
+          <span>Solar system</span>
+        </button>
+
+        <button type="button" data-mode-tab="Black hole" class="mode-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-slate-800/95 border border-sky-400/40 shadow-[0_0_16px_rgba(56,189,248,0.15)] transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="4" />
+            <ellipse cx="12" cy="12" rx="9.5" ry="3.5" />
+          </svg>
+          <span>Black hole</span>
+        </button>
+
+        <button type="button" data-mode-tab="Gravity" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 12c2.5-5 5.5-5 8 0s5.5 5 8 0" />
+            <path d="M4 17c2.5-3.5 5.5-3.5 8 0s5.5 3.5 8 0" opacity="0.6" />
+          </svg>
+          <span>Gravity</span>
+        </button>
+
+        <button type="button" data-mode-tab="Galaxies" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 12c0-3 2.5-5.5 5.5-5.5S23 9 23 12c0 5-4.5 9-11 9S1 17 1 12c0-4.5 3.5-8 8-8" />
+          </svg>
+          <span>Galaxies</span>
+        </button>
+
+        <button type="button" data-mode-tab="Universe" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="2" />
+          </svg>
+          <span>Universe</span>
+        </button>
+
+        <button type="button" data-mode-tab="Asteroid impact" class="mode-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M19 5L9 15" />
+            <circle cx="7" cy="17" r="3" />
+          </svg>
+          <span>Asteroid impact</span>
+        </button>
+      </nav>
+
+      <!-- Right Utility Link -->
+      <div class="flex items-center gap-3 shrink-0">
+        <button id="btnAccuracy" type="button" class="text-xs text-slate-400 hover:text-slate-200 transition flex items-center gap-1">
+          <span>Accuracy &amp; sources</span>
+        </button>
+        <button id="btnToggleLeftDrawer" type="button" class="xl:hidden px-2 py-1 rounded bg-slate-800/80 border border-slate-700/70 text-[11px] text-slate-200 hover:bg-slate-700/80 transition">
+          Scenes
+        </button>
+        <button id="btnToggleRightDrawer" type="button" class="xl:hidden px-2 py-1 rounded bg-slate-800/80 border border-slate-700/70 text-[11px] text-slate-200 hover:bg-slate-700/80 transition">
+          Sandbox
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <div class="relative flex-1 w-full h-full overflow-hidden">
+
+      <!-- 3. FULL-BLEED REAL-TIME RAY-MARCHED BLACK HOLE CANVAS -->
+      <canvas id="glCanvas" class="absolute inset-0 w-full h-full z-0 cursor-grab active:cursor-grabbing"></canvas>
+
+      <!-- 2D Overlay Canvas for Light Ray Geodesics, Infalling Test Objects, Binary/Jet Callouts -->
+      <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full z-10 pointer-events-none"></canvas>
+
+      <!-- Top-Left Title & Scene Subtitle -->
+      <div class="pointer-events-none absolute top-4 left-4 xl:left-[268px] z-20 transition-all">
+        <h1 id="mainSimTitle" class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+          Black Hole Simulator
+        </h1>
+        <p id="mainSceneSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5 drop-shadow-[0_1px_6px_rgba(0,0,0,0.95)]">
+          One black hole
+        </p>
+      </div>
+
+      <!-- Top-Right Quick Toggle Pills -->
+      <div class="absolute top-4 right-4 xl:right-[336px] z-20 flex flex-wrap items-center justify-end gap-1.5 max-w-[92vw] sm:max-w-xl">
+        <button id="pillDisc" type="button" class="quick-pill active px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700/90 text-amber-300 border border-amber-400/50 backdrop-blur-md transition flex items-center gap-1.5 shadow-lg">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <ellipse cx="12" cy="12" rx="9" ry="3.5" />
+            <circle cx="12" cy="12" r="3.5" />
+          </svg>
+          <span>Disc</span>
+        </button>
+
+        <button id="pillDoppler" type="button" class="quick-pill active px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700/90 text-amber-300 border border-amber-400/50 backdrop-blur-md transition flex items-center gap-1.5 shadow-lg">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="6" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <span>Doppler</span>
+        </button>
+
+        <button id="pillLensing" type="button" class="quick-pill active px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700/90 text-amber-300 border border-amber-400/50 backdrop-blur-md transition flex items-center gap-1.5 shadow-lg">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 8c4 3 12 3 16 0" />
+            <path d="M4 16c4-3 12-3 16 0" />
+          </svg>
+          <span>Lensing</span>
+        </button>
+
+        <button id="pillAdd" type="button" class="quick-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/80 hover:bg-slate-800/90 text-slate-200 border border-slate-700/70 backdrop-blur-md transition flex items-center gap-1 shadow-lg">
+          <span>+</span>
+          <span>Add</span>
+        </button>
+
+        <button id="pillUndo" type="button" class="quick-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/80 hover:bg-slate-800/90 text-slate-200 border border-slate-700/70 backdrop-blur-md transition flex items-center gap-1 shadow-lg disabled:opacity-40" title="Undo parameter change">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 14L4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+          </svg>
+          <span>Undo</span>
+        </button>
+
+        <button id="pillShare" type="button" class="quick-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/80 hover:bg-slate-800/90 text-slate-200 border border-slate-700/70 backdrop-blur-md transition flex items-center gap-1 shadow-lg">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <span>Share</span>
+        </button>
+
+        <div class="relative">
+          <button id="pillMore" type="button" class="quick-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/80 hover:bg-slate-800/90 text-slate-200 border border-slate-700/70 backdrop-blur-md transition flex items-center gap-1 shadow-lg">
+            <span>•••</span>
+            <span>More</span>
+          </button>
+          <div id="moreMenu" class="hidden absolute right-0 mt-1.5 w-48 rounded-xl bg-space-850/95 border border-slate-700/80 backdrop-blur-xl shadow-2xl p-1.5 z-40 text-xs">
+            <button id="menuResetCamera" type="button" class="w-full text-left px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800 transition">Reset camera view</button>
+            <button id="menuClearRays" type="button" class="w-full text-left px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800 transition">Clear light rays &amp; particles</button>
+            <button id="menuSpinToggle" type="button" class="w-full text-left px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800 transition flex items-center justify-between">
+              <span>Disc rotation</span>
+              <span id="spinStateBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">ON</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. LEFT "CHOOSE A SCENE" SIDEBAR -->
+      <aside id="leftSceneSidebar" class="fixed xl:static top-12 left-0 bottom-0 z-20 w-60 max-w-[82vw] bg-space-900/85 backdrop-blur-xl border-r border-slate-800/80 flex flex-col p-3 transition-transform duration-200 -translate-x-full xl:translate-x-0">
+        <div class="px-2 pt-1 pb-2.5 flex items-center justify-between">
+          <span class="text-[11px] font-semibold tracking-[0.14em] text-slate-400 uppercase">Choose a scene</span>
+        </div>
+
+        <div id="sceneList" class="flex-1 overflow-y-auto custom-scroll space-y-1 pr-0.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </aside>
+
+      <!-- 4. RIGHT "BLACK HOLE SANDBOX" INSPECTOR PANEL -->
+      <aside id="rightSandboxPanel" class="fixed xl:static top-12 right-0 bottom-0 z-20 w-80 max-w-[88vw] bg-space-900/88 backdrop-blur-xl border-l border-slate-800/80 flex flex-col p-4 overflow-y-auto custom-scroll transition-transform duration-200 translate-x-full xl:translate-x-0">
+        <!-- Header -->
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800/70">
+          <div>
+            <div class="text-[10px] font-semibold tracking-[0.16em] text-slate-400 uppercase">Black hole sandbox</div>
+            <h2 id="inspectorSceneTitle" class="text-lg font-semibold text-slate-100 mt-0.5">One black hole</h2>
+          </div>
+          <button id="btnCollapseInspector" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition" title="Toggle inspector sections">
+            <svg id="chevronInspector" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 15l-6-6-6 6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Scene Description -->
+        <p id="inspectorSceneDesc" class="text-xs leading-relaxed text-slate-300/90 mt-3">
+          A non-rotating black hole with a thin, hot accretion disc: the shadow, the photon ring and the far side of the disc bent over the top.
+        </p>
+
+        <!-- Inspector Controls Body -->
+        <div id="inspectorBody" class="mt-4 space-y-5 flex-1">
+          <!-- Black hole section -->
+          <div>
+            <div class="text-xs font-semibold text-slate-200 mb-3">Black hole</div>
+
+            <!-- Mass Slider -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderMass" class="text-slate-300">Mass</label>
+                <span id="labelMass" class="font-medium text-slate-100 tabular-nums">10 solar masses</span>
+              </div>
+              <input id="sliderMass" type="range" min="1" max="100" step="1" value="10" class="sim-slider" />
+            </div>
+          </div>
+
+          <!-- AROUND IT mode selector -->
+          <div class="space-y-2">
+            <div class="text-[10px] font-semibold tracking-[0.14em] text-slate-400 uppercase">Around it</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-around="Thin disc" class="around-btn active px-2 py-2 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-400/50 transition text-center">
+                Thin disc
+              </button>
+              <button type="button" data-around="Glowing gas" class="around-btn px-2 py-2 rounded-lg text-xs font-medium bg-slate-800/70 hover:bg-slate-800 text-slate-300 border border-slate-700/70 transition text-center">
+                Glowing gas
+              </button>
+              <button type="button" data-around="Nothing" class="around-btn px-2 py-2 rounded-lg text-xs font-medium bg-slate-800/70 hover:bg-slate-800 text-slate-300 border border-slate-700/70 transition text-center">
+                Nothing
+              </button>
+            </div>
+          </div>
+
+          <!-- Disc Size Slider -->
+          <div id="discControlsGroup" class="space-y-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderDiscSize" class="text-slate-300">Disc size</label>
+                <span id="labelDiscSize" class="font-medium text-slate-100 tabular-nums">14 rs</span>
+              </div>
+              <input id="sliderDiscSize" type="range" min="5" max="32" step="0.5" value="14" class="sim-slider" />
+            </div>
+
+            <!-- Disc Tilt Slider -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderDiscTilt" class="text-slate-300">Disc tilt</label>
+                <span id="labelDiscTilt" class="font-medium text-slate-100 tabular-nums">0°</span>
+              </div>
+              <input id="sliderDiscTilt" type="range" min="-65" max="65" step="1" value="0" class="sim-slider" />
+            </div>
+
+            <!-- Disc Color Selector -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sliderDiscColor" class="text-slate-300">Disc color</label>
+                <span id="labelDiscColor" class="font-medium text-amber-200">Warm, yellow-white</span>
+              </div>
+              <input id="sliderDiscColor" type="range" min="0" max="2" step="1" value="0" class="sim-slider" />
+              <div class="flex justify-between text-[10px] text-slate-400 pt-0.5">
+                <button type="button" data-color-preset="0" class="hover:text-amber-300 transition">Warm gold</button>
+                <button type="button" data-color-preset="1" class="hover:text-sky-300 transition">Hot blue-white</button>
+                <button type="button" data-color-preset="2" class="hover:text-rose-300 transition">Amber-crimson</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons: Jet & Delete -->
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800/70">
+            <button id="btnToggleJet" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-slate-800/85 hover:bg-slate-700/85 text-slate-200 border border-slate-700/80 transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20" />
+                <path d="M8 6l4-4 4 4" />
+                <path d="M8 18l4 4 4-4" />
+              </svg>
+              <span>Jet</span>
+            </button>
+
+            <button id="btnDeleteReset" type="button" class="px-3 py-2 rounded-lg text-xs font-medium bg-slate-800/85 hover:bg-rose-950/60 text-slate-200 hover:text-rose-200 border border-slate-700/80 hover:border-rose-500/40 transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="M19 6l-1 14H6L5 6" />
+              </svg>
+              <span>Delete</span>
+            </button>
+          </div>
+
+          <!-- Contextual Scene Challenge / Info Box (shown dynamically for special scenes) -->
+          <div id="sceneExtraCard" class="hidden rounded-xl bg-space-850/90 border border-slate-700/70 p-3 text-xs space-y-2">
+            <div id="sceneExtraTitle" class="font-semibold text-amber-300"></div>
+            <p id="sceneExtraText" class="text-slate-300 leading-relaxed text-[11px]"></p>
+            <button id="sceneExtraAction" type="button" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-medium transition text-[11px]"></button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 5. BOTTOM FLOATING PLAYBACK & SIMULATION BAR -->
+      <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl bg-space-900/90 backdrop-blur-xl border border-slate-700/70 shadow-[0_12px_36px_rgba(0,0,0,0.85)]">
+        <button id="btnStepBack" type="button" class="w-8 h-8 rounded-xl bg-slate-800/70 hover:bg-slate-700/80 text-slate-300 hover:text-white flex items-center justify-center transition" title="Step backward">
+          <span class="text-sm font-semibold leading-none">−</span>
+        </button>
+
+        <button id="btnPlayPause" type="button" class="w-9 h-9 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold flex items-center justify-center shadow-[0_0_18px_rgba(245,158,11,0.45)] transition" title="Play / Pause">
+          <svg id="iconPause" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="5" width="4" height="14" rx="1" />
+            <rect x="14" y="5" width="4" height="14" rx="1" />
+          </svg>
+          <svg id="iconPlay" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 5.5v13l11-6.5-11-6.5z" />
+          </svg>
+        </button>
+
+        <button id="btnStepForward" type="button" class="w-8 h-8 rounded-xl bg-slate-800/70 hover:bg-slate-700/80 text-slate-300 hover:text-white flex items-center justify-center transition" title="Step forward">
+          <span class="text-sm font-semibold leading-none">+</span>
+        </button>
+
+        <button id="btnSpeedCycle" type="button" class="px-2.5 h-8 rounded-xl bg-slate-800/60 hover:bg-slate-700/80 text-xs font-medium text-slate-200 tabular-nums transition" title="Cycle simulation speed">
+          <span id="labelSpeed">Speed 1×</span>
+        </button>
+
+        <div class="h-5 w-px bg-slate-700/80 mx-0.5"></div>
+
+        <button id="btnFallIn" type="button" class="px-3 h-8 rounded-xl bg-slate-800/85 hover:bg-slate-700/90 text-xs font-medium text-slate-100 border border-slate-700/70 transition flex items-center gap-1.5">
+          <span>Fall in</span>
+        </button>
+
+        <button id="btnLightRays" type="button" class="px-3 h-8 rounded-xl bg-slate-800/85 hover:bg-slate-700/90 text-xs font-medium text-slate-100 border border-slate-700/70 transition flex items-center gap-1.5">
+          <span>Light rays</span>
+        </button>
+      </div>
+
+      <!-- Bottom-Left Subtle Status Note -->
+      <div class="hidden sm:flex items-center gap-2 fixed bottom-4 left-4 xl:left-[268px] z-20 pointer-events-none text-[11px] text-slate-400/85">
+        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+        <span id="bottomLeftNote">Non-rotating black hole</span>
+      </div>
+
+      <!-- Bottom-Right Interaction Hints & Zoom/Fullscreen Controls -->
+      <div class="hidden md:flex fixed bottom-4 right-4 xl:right-[336px] z-20 items-center gap-3">
+        <div class="text-[11px] text-slate-400/90 pointer-events-none text-right leading-snug">
+          <div>Drag to orbit · Click to trace light · Scroll to zoom</div>
+          <button id="btnHowToUse" type="button" class="pointer-events-auto underline decoration-slate-600 hover:text-slate-200 transition">How to use</button>
+        </div>
+
+        <div class="flex flex-col rounded-xl bg-space-900/90 backdrop-blur-xl border border-slate-700/70 overflow-hidden shadow-lg">
+          <button id="btnZoomIn" type="button" class="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800/80 transition border-b border-slate-800" title="Zoom in">
+            <span class="text-sm font-medium">+</span>
+          </button>
+          <button id="btnZoomOut" type="button" class="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800/80 transition border-b border-slate-800" title="Zoom out">
+            <span class="text-sm font-medium">−</span>
+          </button>
+          <button id="btnFullscreen" type="button" class="w-8 h-8 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-800/80 transition" title="Toggle fullscreen">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+              <path d="M16 3h3a2 2 0 0 1 2 2v3" />
+              <path d="M8 21H5a2 2 0 0 1-2-2v-3" />
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Toast / Notification Banner (replaces alert()) -->
+      <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-space-850/95 border border-amber-400/50 text-xs font-medium text-amber-200 shadow-2xl backdrop-blur-xl transition-all">
+        <span id="toastMessage"></span>
+      </div>
+
+      <!-- Info Modal (Accuracy & Sources / How to Use) -->
+      <div id="infoModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-space-850 border border-slate-700/80 p-5 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 id="modalTitle" class="text-base font-semibold text-slate-100">Accuracy &amp; Sources</h3>
+            <button id="btnCloseModal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div id="modalBody" class="text-xs leading-relaxed text-slate-300 space-y-2.5 max-h-[65vh] overflow-y-auto custom-scroll"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Vertex Shader: Fullscreen Quad -->
+  <script id="vertShader" type="x-shader/x-vertex">
+    attribute vec2 aPosition;
+    void main() {
+      gl_Position = vec4(aPosition, 0.0, 1.0);
+    }
+  </script>
+
+  <!-- Fragment Shader: Real-Time Relativistic Ray-Marched Black Hole with Gravitational Lensing, Photon Ring, Doppler Beaming & Accretion Disc -->
+  <script id="fragShader" type="x-shader/x-fragment">
+    precision highp float;
+
+    uniform vec2 uResolution;
+    uniform float uTime;
+    uniform vec2 uCamAngles;     // yaw, pitch
+    uniform float uZoom;         // camera distance scale
+    uniform float uMassNorm;     // normalized mass factor (0.35 .. 1.65)
+    uniform float uDiscRadius;   // outer disc radius in rs units (e.g. 14.0)
+    uniform float uDiscTilt;     // disc tilt in radians
+    uniform int uColorMode;      // 0: warm yellow-white, 1: hot blue-white, 2: amber-crimson
+    uniform int uAroundMode;     // 0: Thin disc, 1: Glowing gas, 2: Nothing
+    uniform int uShowDisc;       // 1 or 0
+    uniform int uShowDoppler;    // 1 or 0
+    uniform int uShowLensing;    // 1 or 0
+    uniform int uShowJet;        // 1 or 0
+    uniform float uBinaryPhase;  // > 0 when binary / merging black holes scene is active
+    uniform float uStarLensBoost; // > 0 when a star behind a black hole is featured
+
+    #define PI 3.14159265359
+
+    // Hash and 2D/3D procedural noise for concentric accretion filaments, gas & starfield
+    float hash12(vec2 p) {
+      vec3 p3  = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    float hash13(vec3 p3) {
+      p3  = fract(p3 * 0.1031);
+      p3 += dot(p3, p3.zyx + 31.32);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    float noise2D(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash12(i + vec2(0.0, 0.0)), hash12(i + vec2(1.0, 0.0)), u.x),
+        mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
+
+    float fbm2D(vec2 p) {
+      float v = 0.0;
+      float a = 0.5;
+      mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+      for (int i = 0; i < 5; i++) {
+        v += a * noise2D(p);
+        p = rot * p * 2.04;
+        a *= 0.5;
+      }
+      return v;
+    }
+
+    // Rotation matrix around X and Y axes
+    mat3 rotX(float a) {
+      float s = sin(a), c = cos(a);
+      return mat3(1.0, 0.0, 0.0,  0.0, c, -s,  0.0, s, c);
+    }
+
+    mat3 rotY(float a) {
+      float s = sin(a), c = cos(a);
+      return mat3(c, 0.0, s,  0.0, 1.0, 0.0,  -s, 0.0, c);
+    }
+
+    // Palette selector for accretion disc & photon emission
+    vec3 discPalette(float heat, int mode) {
+      heat = clamp(heat, 0.0, 1.45);
+      if (mode == 1) {
+        // Hot blue-white accretion disc
+        vec3 c0 = vec3(0.18, 0.36, 0.72);
+        vec3 c1 = vec3(0.45, 0.76, 1.00);
+        vec3 c2 = vec3(0.92, 0.97, 1.00);
+        return heat < 0.65 ? mix(c0, c1, heat / 0.65) : mix(c1, c2, clamp((heat - 0.65) / 0.65, 0.0, 1.0));
+      } else if (mode == 2) {
+        // Amber-crimson accretion disc
+        vec3 c0 = vec3(0.48, 0.07, 0.04);
+        vec3 c1 = vec3(0.92, 0.34, 0.08);
+        vec3 c2 = vec3(1.00, 0.82, 0.45);
+        return heat < 0.65 ? mix(c0, c1, heat / 0.65) : mix(c1, c2, clamp((heat - 0.65) / 0.65, 0.0, 1.0));
+      } else {
+        // Warm, yellow-white accretion disc (matching reference screenshot)
+        vec3 c0 = vec3(0.42, 0.23, 0.09);
+        vec3 c1 = vec3(0.84, 0.61, 0.35);
+        vec3 c2 = vec3(1.00, 0.93, 0.82);
+        return heat < 0.65 ? mix(c0, c1, heat / 0.65) : mix(c1, c2, clamp((heat - 0.65) / 0.65, 0.0, 1.0));
+      }
+    }
+
+    // Background starfield + optional bright lensed background star
+    vec3 renderBackground(vec3 dir, float starBoost) {
+      vec3 d = normalize(dir);
+      // Convert direction to spherical grid cells for crisp stars
+      float lon = atan(d.z, d.x);
+      float lat = asin(clamp(d.y, -1.0, 1.0));
+      vec2 uv = vec2(lon, lat) * vec2(180.0, 180.0);
+
+      vec3 col = vec3(0.004, 0.008, 0.016);
+
+      // Subtle galactic dust band
+      float band = exp(-pow((d.y * 0.85 + d.x * 0.25) * 3.2, 2.0));
+      col += vec3(0.015, 0.024, 0.042) * band * fbm2D(vec2(lon * 3.0, lat * 5.0));
+
+      // Layer 1: Fine starfield
+      vec2 g1 = floor(uv);
+      vec2 f1 = fract(uv) - 0.5;
+      float h1 = hash12(g1);
+      if (h1 > 0.986) {
+        vec2 j = (vec2(hash12(g1 + 13.1), hash12(g1 + 77.7)) - 0.5) * 0.55;
+        float dist = length(f1 - j);
+        float star = smoothstep(0.22, 0.01, dist) * pow((h1 - 0.986) / 0.014, 1.6);
+        vec3 tint = mix(vec3(0.75, 0.85, 1.0), vec3(1.0, 0.90, 0.72), hash12(g1 + 41.2));
+        col += tint * star * 1.45;
+      }
+
+      // Layer 2: Brighter pinpoint stars
+      vec2 uv2 = vec2(lon, lat) * vec2(75.0, 75.0);
+      vec2 g2 = floor(uv2);
+      vec2 f2 = fract(uv2) - 0.5;
+      float h2 = hash12(g2 + 109.0);
+      if (h2 > 0.991) {
+        vec2 j2 = (vec2(hash12(g2 + 3.7), hash12(g2 + 19.3)) - 0.5) * 0.45;
+        float d2 = length(f2 - j2);
+        float s2 = smoothstep(0.26, 0.015, d2) * 2.1;
+        col += vec3(0.92, 0.96, 1.0) * s2;
+      }
+
+      // Optional bright star behind black hole (for "A star behind a black hole" scene)
+      if (starBoost > 0.01) {
+        vec3 starDir = normalize(vec3(-0.22, 0.06, -0.97));
+        float ang = acos(clamp(dot(d, starDir), -1.0, 1.0));
+        float core = exp(-pow(ang / 0.025, 2.0)) * 3.8;
+        float halo = exp(-pow(ang / 0.14, 1.5)) * 0.65;
+        col += vec3(1.0, 0.93, 0.78) * (core + halo) * starBoost;
+      }
+
+      return col;
+    }
+
+    // Relativistic jets emerging from north/south poles when uShowJet == 1
+    vec3 evaluateJet(vec3 pos, vec3 dir) {
+      if (uShowJet == 0) return vec3(0.0);
+      // Jet along Y axis (both +Y and -Y)
+      float rCyl = length(pos.xz);
+      float yAbs = abs(pos.y);
+      if (yAbs < 1.15 || yAbs > 26.0) return vec3(0.0);
+
+      // Conical collimated jet profile
+      float coneRadius = 0.45 + yAbs * 0.11;
+      float radialFalloff = exp(-pow(rCyl / coneRadius, 2.0));
+      float axialFalloff = smoothstep(1.15, 2.8, yAbs) * (1.0 - smoothstep(14.0, 26.0, yAbs));
+      float knots = 0.65 + 0.35 * sin(yAbs * 2.2 - uTime * 4.5);
+
+      float intensity = radialFalloff * axialFalloff * knots * 0.065;
+      vec3 jetCol = mix(vec3(0.35, 0.68, 1.0), vec3(0.85, 0.95, 1.0), radialFalloff);
+      return jetCol * intensity;
+    }
+
+    void main() {
+      vec2 fragCoord = gl_FragCoord.xy;
+      vec2 p = (2.0 * fragCoord - uResolution.xy) / min(uResolution.x, uResolution.y);
+
+      // Camera orientation & position in Schwarzschild radius units (rs = 1.0)
+      float yaw = uCamAngles.x;
+      float pitch = clamp(uCamAngles.y, -1.35, 1.35);
+
+      mat3 camRot = rotY(yaw) * rotX(pitch);
+      float camDist = uZoom * (0.85 + 0.25 * sqrt(uMassNorm));
+
+      vec3 ro = camRot * vec3(0.0, 0.0, camDist);
+      vec3 target = vec3(0.0, 0.0, 0.0);
+      vec3 forward = normalize(target - ro);
+      vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), forward));
+      vec3 up = cross(forward, right);
+
+      // Focal length ~ 1.75 for crisp framing similar to screenshot
+      vec3 rd = normalize(forward * 1.75 + right * p.x + up * p.y);
+
+      // Apply disc tilt transform to ray coordinates so the disc tilts cleanly
+      mat3 discTiltMat = rotX(uDiscTilt);
+      mat3 invDiscTiltMat = rotX(-uDiscTilt);
+
+      vec3 pos = ro;
+      vec3 dir = rd;
+
+      // Event horizon radius in simulation units (scaled subtly with mass)
+      float rs = 1.0 * pow(uMassNorm, 0.28);
+      float innerEdge = rs * 2.15; // Inner edge of thin accretion disc (near ISCO ~ 3rs visual)
+      float outerEdge = rs * max(3.5, uDiscRadius * 0.48);
+
+      vec3 accumCol = vec3(0.0);
+      float transmittance = 1.0;
+      bool absorbedByHorizon = false;
+      float minDeflectionImpact = 999.0;
+      float closestApproach = 999.0;
+
+      // Ray-marching loop with relativistic gravitational bending
+      const int STEPS = 150;
+      for (int i = 0; i < STEPS; i++) {
+        float r = length(pos);
+        closestApproach = min(closestApproach, r);
+
+        // Check event horizon capture
+        if (r < rs * 0.985) {
+          absorbedByHorizon = true;
+          break;
+        }
+
+        // Escape check if far away and moving outward
+        if (r > max(32.0, outerEdge * 2.4) && dot(pos, dir) > 0.0) {
+          break;
+        }
+
+        // Adaptive step size: finer near the photon sphere (1.5 rs) and accretion plane
+        float stepSize = clamp(r * 0.075, 0.032, 0.42);
+        if (r < rs * 3.2) {
+          stepSize *= 0.55;
+        }
+
+        // Gravitational acceleration toward singularity:
+        // Strong-field general relativistic deflection term (~ 1.5 * rs / r^2 + relativistic correction)
+        vec3 toCenter = -pos / max(r, 0.0001);
+        float gravStrength = (1.52 * rs) / (r * r) + (2.35 * rs * rs) / (r * r * r * r);
+
+        // Compute angular momentum magnitude h = |r x v| to detect photon sphere grazing
+        float h = length(cross(pos, dir));
+        minDeflectionImpact = min(minDeflectionImpact, h);
+
+        vec3 prevPos = pos;
+        dir = normalize(dir + toCenter * gravStrength * stepSize);
+        pos += dir * stepSize;
+
+        // Evaluate relativistic jets if active
+        if (uShowJet == 1 && transmittance > 0.02) {
+          vec3 jPos = invDiscTiltMat * pos;
+          vec3 jDir = invDiscTiltMat * dir;
+          accumCol += evaluateJet(jPos, jDir) * transmittance * stepSize * 1.4;
+        }
+
+        // Evaluate "AROUND IT" modes: 0 = Thin disc, 1 = Glowing gas, 2 = Nothing
+        if (uShowDisc == 1 && transmittance > 0.01) {
+          if (uAroundMode == 0) {
+            // Thin accretion disc: detect crossing of y = 0 plane in tilted disc frame
+            vec3 pLocalPrev = invDiscTiltMat * prevPos;
+            vec3 pLocalCurr = invDiscTiltMat * pos;
+
+            if (pLocalPrev.y * pLocalCurr.y <= 0.0) {
+              float tHit = abs(pLocalPrev.y) / max(abs(pLocalPrev.y - pLocalCurr.y), 1e-5);
+              vec3 hitPos = mix(pLocalPrev, pLocalCurr, tHit);
+              float rad = length(hitPos.xz);
+
+              if (rad >= innerEdge && rad <= outerEdge) {
+                float normR = clamp((rad - innerEdge) / max(outerEdge - innerEdge, 0.001), 0.0, 1.0);
+                float angle = atan(hitPos.z, hitPos.x);
+
+                // Concentric filament bands & orbital spiral shear
+                float spiralPhase = angle * 2.0 - log(max(rad, 0.1)) * 14.0 + uTime * (1.8 / pow(max(rad * 0.45, 0.4), 1.2));
+                float fineRings = 0.5 + 0.5 * sin(rad * 17.5 + fbm2D(vec2(rad * 4.5, angle * 2.0)) * 5.0);
+                float filament = fbm2D(vec2(rad * 6.0, angle * 3.0 - uTime * 0.65));
+                float microStreaks = 0.65 + 0.35 * sin(spiralPhase * 3.0 + filament * 6.0);
+
+                // Radial brightness profile: bright near inner edge, smooth taper to outer edge
+                float innerFade = smoothstep(innerEdge, innerEdge + rs * 0.35, rad);
+                float outerFade = pow(1.0 - smoothstep(innerEdge + (outerEdge - innerEdge) * 0.35, outerEdge, rad), 1.35);
+                float radialDensity = innerFade * outerFade * (0.55 + 0.45 * fineRings) * microStreaks;
+
+                // Orbital velocity direction (counter-clockwise in disc plane)
+                vec3 tangentDir = normalize(discTiltMat * vec3(-hitPos.z, 0.0, hitPos.x));
+                // Approaching side has positive projection toward camera (-dir)
+                float vApproach = dot(tangentDir, -dir);
+
+                // Relativistic Doppler beaming: approaching (left in standard view) is much brighter & hotter
+                float dopplerFactor = 1.0;
+                if (uShowDoppler == 1) {
+                  float beta = clamp(0.46 * sqrt(rs / max(rad, rs * 1.2)), 0.0, 0.62);
+                  float gamma = 1.0 / sqrt(max(1.0 - beta * beta, 0.15));
+                  dopplerFactor = 1.0 / (gamma * (1.0 - beta * clamp(vApproach, -0.95, 0.95)));
+                  dopplerFactor = pow(clamp(dopplerFactor, 0.38, 2.35), 1.45);
+                }
+
+                float temp = (1.15 - normR * 0.72) * (0.75 + 0.45 * filament) * mix(1.0, dopplerFactor, 0.42);
+                vec3 col = discPalette(temp, uColorMode);
+
+                // Boost intensity with Doppler beaming
+                float emission = radialDensity * (1.45 + 1.15 * (1.0 - normR)) * mix(1.0, dopplerFactor, 0.85);
+                float alpha = clamp(radialDensity * 0.92, 0.0, 0.96);
+
+                accumCol += col * emission * transmittance * alpha;
+                transmittance *= (1.0 - alpha);
+              }
+            }
+          } else if (uAroundMode == 1) {
+            // Glowing gas envelope around black hole
+            float shell = exp(-pow((r - rs * 3.4) / (rs * 2.2), 2.0));
+            if (shell > 0.01) {
+              vec3 gPos = invDiscTiltMat * pos;
+              float nGas = fbm2D(gPos.xy * 0.55 + vec2(uTime * 0.18, -uTime * 0.12)) *
+                           fbm2D(gPos.yz * 0.55 - vec2(uTime * 0.14, uTime * 0.16));
+              float vApproach = dot(normalize(cross(vec3(0.0, 1.0, 0.0), pos)), -dir);
+              float dopp = (uShowDoppler == 1) ? clamp(1.0 + vApproach * 0.45, 0.55, 1.65) : 1.0;
+              vec3 gasCol = discPalette(0.45 + nGas * 1.1, uColorMode);
+              float gAlpha = clamp(shell * nGas * 0.065 * stepSize * 5.0, 0.0, 0.25);
+              accumCol += gasCol * gAlpha * dopp * 1.6 * transmittance;
+              transmittance *= (1.0 - gAlpha);
+            }
+          }
+        }
+      }
+
+      // Photon sphere / critical impact parameter ring glow (around b ~ 2.6 * rs)
+      float criticalB = rs * 2.60;
+      float ringDist = abs(minDeflectionImpact - criticalB);
+      float photonRing = exp(-pow(ringDist / (rs * 0.085), 2.0));
+      float secondaryHalo = exp(-pow(ringDist / (rs * 0.28), 2.0)) * 0.28;
+
+      if (!absorbedByHorizon) {
+        // Lensed background stars & starfield
+        vec3 bgDir = (uShowLensing == 1) ? dir : rd;
+        vec3 bgCol = renderBackground(bgDir, uStarLensBoost);
+        accumCol += bgCol * transmittance;
+      }
+
+      // Add sharp photon ring emission right around the shadow edge
+      if (uAroundMode != 2) {
+        vec3 ringCol = discPalette(1.18, uColorMode) * 1.45 + vec3(0.25, 0.22, 0.18);
+        accumCol += ringCol * (photonRing + secondaryHalo) * (absorbedByHorizon ? 0.55 : 0.85);
+      }
+
+      // Optional binary / merging second black hole companion
+      if (uBinaryPhase > 0.01) {
+        float sep = mix(5.2, 2.35, clamp(uBinaryPhase - 1.0, 0.0, 1.0)) * rs;
+        float ang = uTime * mix(0.65, 1.65, clamp(uBinaryPhase - 1.0, 0.0, 1.0));
+        vec3 compPos = vec3(cos(ang) * sep, sin(ang) * sep * 0.25, sin(ang) * sep * 0.6);
+        // Project companion onto screen ray for crisp companion shadow & lensing halo
+        vec3 toComp = compPos - ro;
+        float proj = dot(toComp, rd);
+        if (proj > 0.0) {
+          float perpDist = length(toComp - rd * proj);
+          float compRs = rs * 0.56;
+          if (perpDist < compRs) {
+            accumCol *= 0.03; // Companion shadow
+          } else {
+            float compRing = exp(-pow((perpDist - compRs * 1.15) / (compRs * 0.18), 2.0));
+            accumCol += discPalette(0.95, uColorMode) * compRing * 0.85;
+          }
+        }
+      }
+
+      // Subtle filmic tone mapping & contrast
+      vec3 mapped = accumCol / (1.0 + accumCol * 0.35);
+      mapped = pow(clamp(mapped, 0.0, 1.0), vec3(0.94));
+
+      gl_FragColor = vec4(mapped, 1.0);
+    }
+  </script>
+
+  <!-- Application Logic: State, Scene Presets, WebGL Renderer, Light Ray & Test Particle Physics -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SCENE PRESETS & SIMULATION STATE
+      // =========================================================================
+      const SCENES = [
+        {
+          id: 'one-black-hole',
+          name: 'One black hole',
+          subtitle: 'One black hole',
+          desc: 'A non-rotating black hole with a thin, hot accretion disc: the shadow, the photon ring and the far side of the disc bent over the top.',
+          statusNote: 'Non-rotating black hole',
+          mass: 10,
+          around: 'Thin disc',
+          discSize: 14,
+          discTilt: 0,
+          discColor: 0,
+          jet: false,
+          binaryPhase: 0,
+          starBoost: 0,
+          zoom: 8.4
+        },
+        {
+          id: 'black-hole-challenges',
+          name: 'Black hole challenges',
+          subtitle: 'Relativistic lensing & photon capture challenge',
+          desc: 'Test your intuition with gravitational light bending! Click on the canvas to trace photons near the 1.5 rs photon sphere or launch infalling probes.',
+          statusNote: 'Photon sphere & capture challenge',
+          mass: 15,
+          around: 'Thin disc',
+          discSize: 15,
+          discTilt: 8,
+          discColor: 0,
+          jet: false,
+          binaryPhase: 0,
+          starBoost: 0.4,
+          zoom: 8.8,
+          extraTitle: 'Challenge: Grazing the Photon Ring',
+          extraText: 'Click on the canvas just outside the dark shadow to trace light rays skimming the photon sphere, or press "Fall in" to watch relativistic infall.',
+          extraActionLabel: 'Launch test ray bundle'
+        },
+        {
+          id: 'two-black-holes',
+          name: 'Two black holes',
+          subtitle: 'Binary black hole system',
+          desc: 'Two massive compact objects orbiting a shared center of mass, warping background starlight and creating dual relativistic shadows.',
+          statusNote: 'Binary black hole orbit',
+          mass: 24,
+          around: 'Thin disc',
+          discSize: 12,
+          discTilt: 14,
+          discColor: 0,
+          jet: false,
+          binaryPhase: 1.0,
+          starBoost: 0.3,
+          zoom: 9.6
+        },
+        {
+          id: 'merging-black-holes',
+          name: 'Merging black holes',
+          subtitle: 'Inspiral & gravitational wave merger',
+          desc: 'Two black holes spiraling rapidly inward toward coalescence with heightened relativistic frame distortion and energetic disc heating.',
+          statusNote: 'Inspiral & merger regime',
+          mass: 42,
+          around: 'Glowing gas',
+          discSize: 13,
+          discTilt: 20,
+          discColor: 2,
+          jet: false,
+          binaryPhase: 1.85,
+          starBoost: 0.2,
+          zoom: 9.2
+        },
+        {
+          id: 'star-behind',
+          name: 'A star behind a black hole',
+          subtitle: 'Einstein ring & background star lensing',
+          desc: 'A bright background star aligned behind the black hole has its light stretched and lensed around the shadow into a glowing relativistic arc.',
+          statusNote: 'Background star gravitational lensing',
+          mass: 18,
+          around: 'Nothing',
+          discSize: 14,
+          discTilt: 0,
+          discColor: 0,
+          jet: false,
+          binaryPhase: 0,
+          starBoost: 1.6,
+          zoom: 8.5
+        },
+        {
+          id: 'sagittarius-a',
+          name: 'Sagittarius A*',
+          subtitle: 'Supermassive black hole at the Galactic Center (~4.3M M☉)',
+          desc: 'Modeled after the supermassive black hole at the heart of the Milky Way, with a warm turbulent accretion flow and strong relativistic beaming.',
+          statusNote: 'Supermassive · Galactic Center',
+          mass: 85,
+          around: 'Thin disc',
+          discSize: 16.5,
+          discTilt: 12,
+          discColor: 0,
+          jet: false,
+          binaryPhase: 0,
+          starBoost: 0.35,
+          zoom: 8.6
+        },
+        {
+          id: 'm87-jet',
+          name: 'M87* and its jet',
+          subtitle: 'Collimated relativistic plasma jet',
+          desc: 'An ultramassive black hole powering twin relativistic plasma jets launched along its polar axis alongside a luminous accretion disc.',
+          statusNote: 'Relativistic polar jet active',
+          mass: 95,
+          around: 'Thin disc',
+          discSize: 18,
+          discTilt: 18,
+          discColor: 1,
+          jet: true,
+          binaryPhase: 0,
+          starBoost: 0.2,
+          zoom: 9.8
+        },
+        {
+          id: 'cygnus-x1',
+          name: 'Cygnus X-1',
+          subtitle: 'High-mass X-ray binary black hole',
+          desc: 'A stellar-mass black hole feeding on hot ionized material with a brisk, high-energy accretion structure and strong Doppler asymmetry.',
+          statusNote: 'Stellar-mass X-ray binary',
+          mass: 21,
+          around: 'Thin disc',
+          discSize: 13.5,
+          discTilt: -16,
+          discColor: 1,
+          jet: false,
+          binaryPhase: 0,
+          starBoost: 0.25,
+          zoom: 8.3
+        },
+        {
+          id: 'empty-space',
+          name: 'Empty space',
+          subtitle: 'Minimalist gravitational field',
+          desc: 'Stripped back to the event horizon, photon ring, and lensed starfield with no accretion disc—ideal for observing pure light bending.',
+          statusNote: 'Bare event horizon & starfield',
+          mass: 10,
+          around: 'Nothing',
+          discSize: 14,
+          discTilt: 0,
+          discColor: 0,
+          jet: false,
+          binaryPhase: 0,
+          starBoost: 0.7,
+          zoom: 8.4
+        }
+      ];
+
+      const COLOR_LABELS = [
+        'Warm, yellow-white',
+        'Hot blue-white',
+        'Amber-crimson'
+      ];
+
+      const SPEEDS = [0.5, 1, 2, 4];
+
+      const state = {
+        activeSceneId: 'one-black-hole',
+        sceneTitle: 'One black hole',
+        sceneSubtitle: 'One black hole',
+        sceneDesc: SCENES[0].desc,
+        statusNote: SCENES[0].statusNote,
+        mass: 10,
+        around: 'Thin disc', // 'Thin disc' | 'Glowing gas' | 'Nothing'
+        discSize: 14,
+        discTilt: 0,
+        discColor: 0,
+        jet: false,
+        binaryPhase: 0,
+        starBoost: 0,
+        showDisc: true,
+        showDoppler: true,
+        showLensing: true,
+        discRotation: true,
+        isPlaying: true,
+        speedIndex: 1, // 1x
+        simTime: 0,
+        camYaw: 0.0,
+        camPitch: 0.14,
+        zoom: 8.4,
+        undoStack: [],
+        lightRays: [],     // Array of traced light ray polylines in 2D screen/sim space
+        particles: [],     // Array of infalling test particles
+        showRayTrails: true
+      };
+
+      // =========================================================================
+      // 2. DOM REFERENCES & TOAST / MODAL HELPERS
+      // =========================================================================
+      const glCanvas = document.getElementById('glCanvas');
+      const overlayCanvas = document.getElementById('overlayCanvas');
+      const overlayCtx = overlayCanvas.getContext('2d');
+
+      const sceneListEl = document.getElementById('sceneList');
+      const mainSimTitleEl = document.getElementById('mainSimTitle');
+      const mainSceneSubtitleEl = document.getElementById('mainSceneSubtitle');
+      const inspectorSceneTitleEl = document.getElementById('inspectorSceneTitle');
+      const inspectorSceneDescEl = document.getElementById('inspectorSceneDesc');
+      const bottomLeftNoteEl = document.getElementById('bottomLeftNote');
+
+      const sliderMass = document.getElementById('sliderMass');
+      const labelMass = document.getElementById('labelMass');
+      const sliderDiscSize = document.getElementById('sliderDiscSize');
+      const labelDiscSize = document.getElementById('labelDiscSize');
+      const sliderDiscTilt = document.getElementById('sliderDiscTilt');
+      const labelDiscTilt = document.getElementById('labelDiscTilt');
+      const sliderDiscColor = document.getElementById('sliderDiscColor');
+      const labelDiscColor = document.getElementById('labelDiscColor');
+      const discControlsGroup = document.getElementById('discControlsGroup');
+
+      const sceneExtraCard = document.getElementById('sceneExtraCard');
+      const sceneExtraTitle = document.getElementById('sceneExtraTitle');
+      const sceneExtraText = document.getElementById('sceneExtraText');
+      const sceneExtraAction = document.getElementById('sceneExtraAction');
+
+      const toastBanner = document.getElementById('toastBanner');
+      const toastMessage = document.getElementById('toastMessage');
+      const infoModal = document.getElementById('infoModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastBanner || !toastMessage) return;
+        toastMessage.textContent = msg;
+        toastBanner.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.add('hidden');
+        }, 2600);
+      }
+
+      function openModal(title, htmlContent) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = htmlContent;
+        infoModal.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        infoModal.classList.add('hidden');
+      }
+
+      function pushUndoSnapshot() {
+        state.undoStack.push({
+          mass: state.mass,
+          around: state.around,
+          discSize: state.discSize,
+          discTilt: state.discTilt,
+          discColor: state.discColor,
+          jet: state.jet,
+          showDisc: state.showDisc,
+          showDoppler: state.showDoppler,
+          showLensing: state.showLensing
+        });
+        if (state.undoStack.length > 25) state.undoStack.shift();
+        document.getElementById('pillUndo').disabled = state.undoStack.length === 0;
+      }
+
+      // =========================================================================
+      // 3. WEBGL INITIALIZATION & SHADER COMPILATION
+      // =========================================================================
+      let gl = null;
+      let program = null;
+      let uniforms = {};
+      let webglAvailable = false;
+
+      function compileShader(glCtx, type, source) {
+        const shader = glCtx.createShader(type);
+        glCtx.shaderSource(shader, source);
+        glCtx.compileShader(shader);
+        if (!glCtx.getShaderParameter(shader, glCtx.COMPILE_STATUS)) {
+          console.error('Shader compile error:', glCtx.getShaderInfoLog(shader));
+          glCtx.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      }
+
+      function initWebGL() {
+        try {
+          gl = glCanvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true }) ||
+               glCanvas.getContext('experimental-webgl');
+          if (!gl) {
+            webglAvailable = false;
+            return;
+          }
+
+          const vertSrc = document.getElementById('vertShader').textContent;
+          const fragSrc = document.getElementById('fragShader').textContent;
+
+          const vShader = compileShader(gl, gl.VERTEX_SHADER, vertSrc);
+          const fShader = compileShader(gl, gl.FRAGMENT_SHADER, fragSrc);
+          if (!vShader || !fShader) {
+            webglAvailable = false;
+            return;
+          }
+
+          program = gl.createProgram();
+          gl.attachShader(program, vShader);
+          gl.attachShader(program, fShader);
+          gl.linkProgram(program);
+
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            console.error('Program link error:', gl.getProgramInfoLog(program));
+            webglAvailable = false;
+            return;
+          }
+
+          gl.useProgram(program);
+
+          const quadBuffer = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+          const verts = new Float32Array([
+            -1, -1,
+             1, -1,
+            -1,  1,
+            -1,  1,
+             1, -1,
+             1,  1
+          ]);
+          gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+
+          const aPos = gl.getAttribLocation(program, 'aPosition');
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+          uniforms = {
+            uResolution: gl.getUniformLocation(program, 'uResolution'),
+            uTime: gl.getUniformLocation(program, 'uTime'),
+            uCamAngles: gl.getUniformLocation(program, 'uCamAngles'),
+            uZoom: gl.getUniformLocation(program, 'uZoom'),
+            uMassNorm: gl.getUniformLocation(program, 'uMassNorm'),
+            uDiscRadius: gl.getUniformLocation(program, 'uDiscRadius'),
+            uDiscTilt: gl.getUniformLocation(program, 'uDiscTilt'),
+            uColorMode: gl.getUniformLocation(program, 'uColorMode'),
+            uAroundMode: gl.getUniformLocation(program, 'uAroundMode'),
+            uShowDisc: gl.getUniformLocation(program, 'uShowDisc'),
+            uShowDoppler: gl.getUniformLocation(program, 'uShowDoppler'),
+            uShowLensing: gl.getUniformLocation(program, 'uShowLensing'),
+            uShowJet: gl.getUniformLocation(program, 'uShowJet'),
+            uBinaryPhase: gl.getUniformLocation(program, 'uBinaryPhase'),
+            uStarLensBoost: gl.getUniformLocation(program, 'uStarLensBoost')
+          };
+
+          webglAvailable = true;
+        } catch (err) {
+          console.error('WebGL init error:', err);
+          webglAvailable = false;
+        }
+      }
+
+      // =========================================================================
+      // 4. LIGHT RAY TRACING & INFALLING TEST PARTICLE PHYSICS (2D OVERLAY)
+      // =========================================================================
+      function getBlackHoleScreenCenter() {
+        const w = overlayCanvas.width;
+        const h = overlayCanvas.height;
+        // Slightly offset on desktop if needed, or centered in viewport
+        return { x: w * 0.5, y: h * 0.5 };
+      }
+
+      function getHorizonPixelRadius() {
+        const minDim = Math.min(overlayCanvas.width, overlayCanvas.height);
+        const massScale = Math.pow(state.mass / 10, 0.14);
+        return (minDim * 0.066 * (8.4 / Math.max(state.zoom, 3.5))) * massScale;
+      }
+
+      /**
+       * Traces a relativistic light ray starting from screen position (sx, sy)
+       * aimed generally toward/past the black hole with gravitational bending.
+       */
+      function traceLightRayFromScreen(sx, sy) {
+        const center = getBlackHoleScreenCenter();
+        const rsPx = getHorizonPixelRadius();
+        const bendStrength = (state.showLensing ? 1.0 : 0.08) * Math.pow(state.mass / 10, 0.12);
+
+        let x = sx;
+        let y = sy;
+
+        // Initial ray velocity pointing across the black hole region
+        const dxToCenter = center.x - x;
+        const dyToCenter = center.y - y;
+        const distToCenter = Math.hypot(dxToCenter, dyToCenter) || 1;
+
+        // Aim slightly offset from exact center so rays graze or pass by
+        let vx = dxToCenter / distToCenter;
+        let vy = dyToCenter / distToCenter;
+
+        // If user clicked near center, nudge direction horizontally like a light beam passing across
+        if (distToCenter < rsPx * 2.2) {
+          vx = sx < center.x ? 1.0 : -1.0;
+          vy = ((sy - center.y) / (rsPx * 3.0)) * 0.35;
+          const len = Math.hypot(vx, vy) || 1;
+          vx /= len;
+          vy /= len;
+        }
+
+        const speed = 5.2;
+        const points = [{ x, y }];
+        let captured = false;
+
+        for (let step = 0; step < 240; step++) {
+          const rx = center.x - x;
+          const ry = center.y - y;
+          const r2 = rx * rx + ry * ry;
+          const r = Math.sqrt(r2) || 0.001;
+
+          // Captured by event horizon
+          if (r < rsPx * 0.96) {
+            captured = true;
+            points.push({ x: center.x - rx * 0.92, y: center.y - ry * 0.92 });
+            break;
+          }
+
+          // Gravitational deflection toward black hole center
+          const grav = (rsPx * rsPx * 1.45 * bendStrength) / Math.max(r2 * r, 1.0);
+          vx += (rx / r) * grav;
+          vy += (ry / r) * grav;
+
+          const vLen = Math.hypot(vx, vy) || 1;
+          vx /= vLen;
+          vy /= vLen;
+
+          x += vx * speed;
+          y += vy * speed;
+          points.push({ x, y });
+
+          if (x < -120 || x > overlayCanvas.width + 120 || y < -120 || y > overlayCanvas.height + 120) {
+            break;
+          }
+        }
+
+        state.lightRays.push({
+          points,
+          captured,
+          createdAt: performance.now(),
+          hue: captured ? 28 : 42
+        });
+
+        if (state.lightRays.length > 18) {
+          state.lightRays.shift();
+        }
+      }
+
+      function spawnRayBundle() {
+        const center = getBlackHoleScreenCenter();
+        const rsPx = getHorizonPixelRadius();
+        const startX = Math.max(80, center.x - Math.min(overlayCanvas.width * 0.36, 420));
+        for (let i = -4; i <= 4; i++) {
+          const offsetY = center.y + i * (rsPx * 0.52);
+          traceLightRayFromScreen(startX, offsetY);
+        }
+        showToast('Traced relativistic light ray bundle');
+      }
+
+      function spawnInfallingParticle() {
+        const center = getBlackHoleScreenCenter();
+        const rsPx = getHorizonPixelRadius();
+        const angle = (Math.random() - 0.5) * 1.1;
+        const radius = Math.min(overlayCanvas.width, overlayCanvas.height) * 0.34;
+        const px = center.x + Math.cos(angle) * radius;
+        const py = center.y + Math.sin(angle) * radius * 0.55;
+
+        // Tangential orbital component + inward infall
+        const tx = -Math.sin(angle);
+        const ty = Math.cos(angle) * 0.55;
+        const toCenterX = center.x - px;
+        const toCenterY = center.y - py;
+        const dist = Math.hypot(toCenterX, toCenterY) || 1;
+
+        state.particles.push({
+          x: px,
+          y: py,
+          vx: (toCenterX / dist) * 1.35 + tx * 2.1,
+          vy: (toCenterY / dist) * 1.35 + ty * 2.1,
+          trail: [{ x: px, y: py }],
+          spaghettified: 0,
+          captured: false,
+          age: 0
+        });
+
+        if (state.particles.length > 12) {
+          state.particles.shift();
+        }
+      }
+
+      function updateAndDrawOverlay(dt) {
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+        const center = getBlackHoleScreenCenter();
+        const rsPx = getHorizonPixelRadius();
+        const now = performance.now();
+
+        // Draw Traced Light Rays
+        if (state.showRayTrails && state.lightRays.length > 0) {
+          for (let i = 0; i < state.lightRays.length; i++) {
+            const ray = state.lightRays[i];
+            const ageSec = (now - ray.createdAt) / 1000;
+            const alpha = Math.max(0.18, 1.0 - ageSec * 0.045);
+
+            overlayCtx.save();
+            overlayCtx.beginPath();
+            for (let j = 0; j < ray.points.length; j++) {
+              const pt = ray.points[j];
+              if (j === 0) overlayCtx.moveTo(pt.x, pt.y);
+              else overlayCtx.lineTo(pt.x, pt.y);
+            }
+
+            overlayCtx.strokeStyle = ray.captured
+              ? `rgba(251, 146, 60, ${0.85 * alpha})`
+              : `rgba(125, 211, 252, ${0.88 * alpha})`;
+            overlayCtx.lineWidth = 2;
+            overlayCtx.shadowColor = ray.captured ? 'rgba(249, 115, 22, 0.8)' : 'rgba(56, 189, 248, 0.75)';
+            overlayCtx.shadowBlur = 8;
+            overlayCtx.stroke();
+
+            // Draw arrowhead near end of ray
+            if (ray.points.length >= 2) {
+              const pLast = ray.points[ray.points.length - 1];
+              const pPrev = ray.points[ray.points.length - 2];
+              const ang = Math.atan2(pLast.y - pPrev.y, pLast.x - pPrev.x);
+              overlayCtx.beginPath();
+              overlayCtx.moveTo(pLast.x, pLast.y);
+              overlayCtx.lineTo(pLast.x - 8 * Math.cos(ang - 0.45), pLast.y - 8 * Math.sin(ang - 0.45));
+              overlayCtx.lineTo(pLast.x - 8 * Math.cos(ang + 0.45), pLast.y - 8 * Math.sin(ang + 0.45));
+              overlayCtx.closePath();
+              overlayCtx.fillStyle = ray.captured ? `rgba(251, 146, 60, ${alpha})` : `rgba(186, 230, 253, ${alpha})`;
+              overlayCtx.fill();
+            }
+            overlayCtx.restore();
+          }
+        }
+
+        // Update & Draw Infalling Test Particles
+        if (state.particles.length > 0) {
+          const stepScale = state.isPlaying ? Math.min(dt * 60 * SPEEDS[state.speedIndex], 2.5) : 0;
+
+          for (let i = state.particles.length - 1; i >= 0; i--) {
+            const pt = state.particles[i];
+            if (!pt.captured && stepScale > 0) {
+              const rx = center.x - pt.x;
+              const ry = center.y - pt.y;
+              const r2 = rx * rx + ry * ry;
+              const r = Math.sqrt(r2) || 0.001;
+
+              if (r < rsPx * 0.92) {
+                pt.captured = true;
+              } else {
+                const accel = (rsPx * rsPx * 1.95) / Math.max(r2 * r, 1.0);
+                pt.vx += (rx / r) * accel * stepScale;
+                pt.vy += (ry / r) * accel * stepScale;
+                pt.x += pt.vx * stepScale;
+                pt.y += pt.vy * stepScale;
+                pt.spaghettified = Math.min(1.0, (rsPx * 3.5) / Math.max(r, rsPx * 0.9));
+                pt.trail.push({ x: pt.x, y: pt.y });
+                if (pt.trail.length > 36) pt.trail.shift();
+              }
+            }
+
+            pt.age += dt;
+
+            // Draw particle trajectory trail
+            if (pt.trail.length > 1) {
+              overlayCtx.save();
+              overlayCtx.beginPath();
+              for (let k = 0; k < pt.trail.length; k++) {
+                if (k === 0) overlayCtx.moveTo(pt.trail[k].x, pt.trail[k].y);
+                else overlayCtx.lineTo(pt.trail[k].x, pt.trail[k].y);
+              }
+              overlayCtx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+              overlayCtx.lineWidth = 1.6;
+              overlayCtx.stroke();
+              overlayCtx.restore();
+            }
+
+            // Draw glowing probe / tidal-stretched object
+            if (!pt.captured) {
+              overlayCtx.save();
+              const heading = Math.atan2(pt.vy, pt.vx);
+              overlayCtx.translate(pt.x, pt.y);
+              overlayCtx.rotate(heading);
+              const stretch = 1.0 + pt.spaghettified * 2.2;
+              overlayCtx.beginPath();
+              overlayCtx.ellipse(0, 0, 5.5 * stretch, 3.2 / Math.max(1.0, pt.spaghettified * 0.5), 0, 0, Math.PI * 2);
+              overlayCtx.fillStyle = '#fde68a';
+              overlayCtx.shadowColor = '#f59e0b';
+              overlayCtx.shadowBlur = 12;
+              overlayCtx.fill();
+              overlayCtx.restore();
+            } else if (pt.age > 4.0) {
+              state.particles.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // 5. MAIN RENDER LOOP & RESIZE HANDLING
+      // =========================================================================
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        glCanvas.width = Math.floor(width * dpr);
+        glCanvas.height = Math.floor(height * dpr);
+
+        overlayCanvas.width = width;
+        overlayCanvas.height = height;
+
+        if (webglAvailable && gl) {
+          gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        }
+      }
+
+      let lastFrameTime = performance.now();
+
+      function renderLoop(now) {
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+        lastFrameTime = now;
+
+        const speedMultiplier = SPEEDS[state.speedIndex] || 1;
+        if (state.isPlaying && state.discRotation) {
+          state.simTime += dt * speedMultiplier;
+        }
+
+        if (webglAvailable && gl && program) {
+          gl.useProgram(program);
+
+          const aroundInt = state.around === 'Thin disc' ? 0 : (state.around === 'Glowing gas' ? 1 : 2);
+          const massNorm = Math.pow(state.mass / 10, 0.24);
+
+          gl.uniform2f(uniforms.uResolution, glCanvas.width, glCanvas.height);
+          gl.uniform1f(uniforms.uTime, state.simTime);
+          gl.uniform2f(uniforms.uCamAngles, state.camYaw, state.camPitch);
+          gl.uniform1f(uniforms.uZoom, state.zoom);
+          gl.uniform1f(uniforms.uMassNorm, massNorm);
+          gl.uniform1f(uniforms.uDiscRadius, state.discSize);
+          gl.uniform1f(uniforms.uDiscTilt, (state.discTilt * Math.PI) / 180);
+          gl.uniform1i(uniforms.uColorMode, state.discColor);
+          gl.uniform1i(uniforms.uAroundMode, aroundInt);
+          gl.uniform1i(uniforms.uShowDisc, state.showDisc ? 1 : 0);
+          gl.uniform1i(uniforms.uShowDoppler, state.showDoppler ? 1 : 0);
+          gl.uniform1i(uniforms.uShowLensing, state.showLensing ? 1 : 0);
+          gl.uniform1i(uniforms.uShowJet, state.jet ? 1 : 0);
+          gl.uniform1f(uniforms.uBinaryPhase, state.binaryPhase);
+          gl.uniform1f(uniforms.uStarLensBoost, state.starBoost);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+
+        updateAndDrawOverlay(dt);
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      // =========================================================================
+      // 6. UI SYNCHRONIZATION & EVENT HANDLERS
+      // =========================================================================
+      function syncInspectorUI() {
+        mainSimTitleEl.textContent = 'Black Hole Simulator';
+        mainSceneSubtitleEl.textContent = state.sceneSubtitle;
+        inspectorSceneTitleEl.textContent = state.sceneTitle;
+        inspectorSceneDescEl.textContent = state.sceneDesc;
+        bottomLeftNoteEl.textContent = state.statusNote;
+
+        sliderMass.value = state.mass;
+        labelMass.textContent = `${state.mass} solar ${state.mass === 1 ? 'mass' : 'masses'}`;
+
+        sliderDiscSize.value = state.discSize;
+        labelDiscSize.textContent = `${state.discSize} rs`;
+
+        sliderDiscTilt.value = state.discTilt;
+        labelDiscTilt.textContent = `${state.discTilt}°`;
+
+        sliderDiscColor.value = state.discColor;
+        labelDiscColor.textContent = COLOR_LABELS[state.discColor] || COLOR_LABELS[0];
+
+        // "AROUND IT" buttons
+        document.querySelectorAll('.around-btn').forEach((btn) => {
+          const isActive = btn.dataset.around === state.around;
+          btn.classList.toggle('active', isActive);
+          if (isActive) {
+            btn.className = 'around-btn active px-2 py-2 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-400/50 transition text-center';
+          } else {
+            btn.className = 'around-btn px-2 py-2 rounded-lg text-xs font-medium bg-slate-800/70 hover:bg-slate-800 text-slate-300 border border-slate-700/70 transition text-center';
+          }
+        });
+
+        // Dim disc sliders when "Nothing" is selected
+        discControlsGroup.style.opacity = state.around === 'Nothing' ? '0.42' : '1';
+        sliderDiscSize.disabled = state.around === 'Nothing';
+        sliderDiscTilt.disabled = state.around === 'Nothing';
+        sliderDiscColor.disabled = state.around === 'Nothing';
+
+        // Jet button active highlight
+        const btnJet = document.getElementById('btnToggleJet');
+        if (state.jet) {
+          btnJet.className = 'px-3 py-2 rounded-lg text-xs font-medium bg-sky-500/20 text-sky-200 border border-sky-400/50 transition flex items-center justify-center gap-1.5';
+        } else {
+          btnJet.className = 'px-3 py-2 rounded-lg text-xs font-medium bg-slate-800/85 hover:bg-slate-700/85 text-slate-200 border border-slate-700/80 transition flex items-center justify-center gap-1.5';
+        }
+
+        // Quick toggle pills
+        const syncPill = (id, active) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (active) {
+            el.className = 'quick-pill active px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700/90 text-amber-300 border border-amber-400/50 backdrop-blur-md transition flex items-center gap-1.5 shadow-lg';
+          } else {
+            el.className = 'quick-pill px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/80 hover:bg-slate-800/90 text-slate-400 border border-slate-700/70 backdrop-blur-md transition flex items-center gap-1.5 shadow-lg';
+          }
+        };
+        syncPill('pillDisc', state.showDisc);
+        syncPill('pillDoppler', state.showDoppler);
+        syncPill('pillLensing', state.showLensing);
+
+        // Play / Pause icon
+        const iconPause = document.getElementById('iconPause');
+        const iconPlay = document.getElementById('iconPlay');
+        if (state.isPlaying) {
+          iconPause.classList.remove('hidden');
+          iconPlay.classList.add('hidden');
+        } else {
+          iconPause.classList.add('hidden');
+          iconPlay.classList.remove('hidden');
+        }
+
+        // Speed label
+        document.getElementById('labelSpeed').textContent = `Speed ${SPEEDS[state.speedIndex]}×`;
+
+        // Scene-specific extra card
+        const currentScene = SCENES.find((s) => s.id === state.activeSceneId);
+        if (currentScene && currentScene.extraTitle) {
+          sceneExtraCard.classList.remove('hidden');
+          sceneExtraTitle.textContent = currentScene.extraTitle;
+          sceneExtraText.textContent = currentScene.extraText;
+          if (currentScene.extraActionLabel) {
+            sceneExtraAction.classList.remove('hidden');
+            sceneExtraAction.textContent = currentScene.extraActionLabel;
+          } else {
+            sceneExtraAction.classList.add('hidden');
+          }
+        } else {
+          sceneExtraCard.classList.add('hidden');
+        }
+
+        // Active scene item in left sidebar
+        document.querySelectorAll('.scene-item').forEach((item) => {
+          const isSel = item.dataset.sceneId === state.activeSceneId;
+          if (isSel) {
+            item.className = 'scene-item w-full text-left px-3 py-2.5 rounded-xl bg-slate-800/90 border border-amber-400/50 text-slate-100 text-xs font-medium transition flex items-center gap-2.5 shadow-sm';
+          } else {
+            item.className = 'scene-item w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800/50 border border-transparent text-slate-300 hover:text-slate-100 text-xs font-normal transition flex items-center gap-2.5';
+          }
+        });
+      }
+
+      function applyScene(sceneId) {
+        const scene = SCENES.find((s) => s.id === sceneId);
+        if (!scene) return;
+
+        pushUndoSnapshot();
+
+        state.activeSceneId = scene.id;
+        state.sceneTitle = scene.name;
+        state.sceneSubtitle = scene.subtitle;
+        state.sceneDesc = scene.desc;
+        state.statusNote = scene.statusNote;
+        state.mass = scene.mass;
+        state.around = scene.around;
+        state.discSize = scene.discSize;
+        state.discTilt = scene.discTilt;
+        state.discColor = scene.discColor;
+        state.jet = scene.jet;
+        state.binaryPhase = scene.binaryPhase;
+        state.starBoost = scene.starBoost;
+        state.zoom = scene.zoom;
+        state.showDisc = scene.around !== 'Nothing';
+
+        if (scene.id === 'black-hole-challenges') {
+          spawnRayBundle();
+        }
+
+        syncInspectorUI();
+
+        // Close mobile drawers if open
+        document.getElementById('leftSceneSidebar').classList.add('-translate-x-full');
+        document.getElementById('rightSandboxPanel').classList.add('translate-x-full');
+      }
+
+      function buildSceneSidebar() {
+        sceneListEl.innerHTML = '';
+        SCENES.forEach((scene, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.sceneId = scene.id;
+          btn.className = 'scene-item w-full text-left px-3 py-2.5 rounded-xl text-xs transition flex items-center gap-2.5';
+
+          // Distinct small SVG icon per scene
+          let iconSvg = '';
+          if (idx === 0) {
+            iconSvg = `<svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="9.5" ry="3.4"/></svg>`;
+          } else if (idx === 1) {
+            iconSvg = `<svg class="w-4 h-4 text-sky-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h6l3-5 3 10 3-5h3"/></svg>`;
+          } else if (idx === 2 || idx === 3) {
+            iconSvg = `<svg class="w-4 h-4 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="12" r="3.5"/><circle cx="16.5" cy="12" r="2.5"/></svg>`;
+          } else if (idx === 4) {
+            iconSvg = `<svg class="w-4 h-4 text-yellow-200 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 2"/></svg>`;
+          } else if (idx === 6) {
+            iconSvg = `<svg class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20"/><circle cx="12" cy="12" r="3.5"/></svg>`;
+          } else if (idx === 8) {
+            iconSvg = `<svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2" stroke-dasharray="2 2"/></svg>`;
+          } else {
+            iconSvg = `<svg class="w-4 h-4 text-amber-300/90 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><ellipse cx="12" cy="12" rx="9" ry="2.8"/></svg>`;
+          }
+
+          btn.innerHTML = `${iconSvg}<span class="truncate">${scene.name}</span>`;
+          btn.addEventListener('click', () => applyScene(scene.id));
+          sceneListEl.appendChild(btn);
+        });
+      }
+
+      // Camera Orbit & Click-to-Trace-Light Interaction
+      let isDragging = false;
+      let dragMoved = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+
+      glCanvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragMoved = false;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) {
+          dragMoved = true;
+        }
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+
+        state.camYaw -= dx * 0.0065;
+        state.camPitch = Math.max(-1.25, Math.min(1.25, state.camPitch + dy * 0.0055));
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        // Treat clean click (without drag) as tracing a light ray from click position
+        if (!dragMoved && e.target === glCanvas) {
+          const rect = glCanvas.getBoundingClientRect();
+          traceLightRayFromScreen(e.clientX - rect.left, e.clientY - rect.top);
+        }
+      });
+
+      glCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.08 : 0.92;
+        state.zoom = Math.max(4.4, Math.min(18.5, state.zoom * factor));
+      }, { passive: false });
+
+      // Inspector Slider & Button Listeners
+      sliderMass.addEventListener('input', () => {
+        state.mass = Number(sliderMass.value);
+        labelMass.textContent = `${state.mass} solar ${state.mass === 1 ? 'mass' : 'masses'}`;
+      });
+      sliderMass.addEventListener('change', pushUndoSnapshot);
+
+      sliderDiscSize.addEventListener('input', () => {
+        state.discSize = Number(sliderDiscSize.value);
+        labelDiscSize.textContent = `${state.discSize} rs`;
+      });
+      sliderDiscSize.addEventListener('change', pushUndoSnapshot);
+
+      sliderDiscTilt.addEventListener('input', () => {
+        state.discTilt = Number(sliderDiscTilt.value);
+        labelDiscTilt.textContent = `${state.discTilt}°`;
+      });
+      sliderDiscTilt.addEventListener('change', pushUndoSnapshot);
+
+      sliderDiscColor.addEventListener('input', () => {
+        state.discColor = Number(sliderDiscColor.value);
+        labelDiscColor.textContent = COLOR_LABELS[state.discColor];
+      });
+      sliderDiscColor.addEventListener('change', pushUndoSnapshot);
+
+      document.querySelectorAll('[data-color-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pushUndoSnapshot();
+          state.discColor = Number(btn.dataset.colorPreset);
+          syncInspectorUI();
+        });
+      });
+
+      document.querySelectorAll('.around-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pushUndoSnapshot();
+          state.around = btn.dataset.around;
+          state.showDisc = state.around !== 'Nothing';
+          syncInspectorUI();
+        });
+      });
+
+      document.getElementById('btnToggleJet').addEventListener('click', () => {
+        pushUndoSnapshot();
+        state.jet = !state.jet;
+        syncInspectorUI();
+        showToast(state.jet ? 'Relativistic polar jet enabled' : 'Relativistic polar jet disabled');
+      });
+
+      document.getElementById('btnDeleteReset').addEventListener('click', () => {
+        pushUndoSnapshot();
+        state.around = 'Nothing';
+        state.showDisc = false;
+        state.jet = false;
+        state.binaryPhase = 0;
+        state.lightRays = [];
+        state.particles = [];
+        state.sceneTitle = 'Empty space';
+        state.sceneSubtitle = 'Accretion disc removed';
+        state.statusNote = 'Disc removed · Horizon & lensing active';
+        syncInspectorUI();
+        showToast('Accretion disc & overlays cleared');
+      });
+
+      // Top Quick Toggle Pills
+      document.getElementById('pillDisc').addEventListener('click', () => {
+        pushUndoSnapshot();
+        state.showDisc = !state.showDisc;
+        if (state.showDisc && state.around === 'Nothing') state.around = 'Thin disc';
+        syncInspectorUI();
+      });
+
+      document.getElementById('pillDoppler').addEventListener('click', () => {
+        pushUndoSnapshot();
+        state.showDoppler = !state.showDoppler;
+        syncInspectorUI();
+        showToast(state.showDoppler ? 'Relativistic Doppler beaming ON' : 'Relativistic Doppler beaming OFF');
+      });
+
+      document.getElementById('pillLensing').addEventListener('click', () => {
+        pushUndoSnapshot();
+        state.showLensing = !state.showLensing;
+        syncInspectorUI();
+        showToast(state.showLensing ? 'Gravitational lensing ON' : 'Gravitational lensing OFF');
+      });
+
+      document.getElementById('pillAdd').addEventListener('click', () => {
+        spawnInfallingParticle();
+        showToast('Added infalling test object');
+      });
+
+      document.getElementById('pillUndo').addEventListener('click', () => {
+        const prev = state.undoStack.pop();
+        if (!prev) {
+          showToast('Nothing to undo');
+          return;
+        }
+        Object.assign(state, prev);
+        syncInspectorUI();
+        document.getElementById('pillUndo').disabled = state.undoStack.length === 0;
+        showToast('Undid last change');
+      });
+
+      document.getElementById('pillShare').addEventListener('click', () => {
+        const shareSummary = `${state.sceneTitle} | Mass: ${state.mass} M☉ | Disc: ${state.discSize} rs | Tilt: ${state.discTilt}°`;
+        try {
+          const tempInput = document.createElement('input');
+          tempInput.value = `${window.location.href.split('#')[0]}#bh=${encodeURIComponent(shareSummary)}`;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast('Simulation link copied to clipboard');
+        } catch (err) {
+          showToast(shareSummary);
+        }
+      });
+
+      const moreMenu = document.getElementById('moreMenu');
+      document.getElementById('pillMore').addEventListener('click', (e) => {
+        e.stopPropagation();
+        moreMenu.classList.toggle('hidden');
+      });
+      window.addEventListener('click', () => moreMenu.classList.add('hidden'));
+
+      document.getElementById('menuResetCamera').addEventListener('click', () => {
+        state.camYaw = 0.0;
+        state.camPitch = 0.14;
+        state.zoom = 8.4;
+        showToast('Camera reset to default angle');
+      });
+
+      document.getElementById('menuClearRays').addEventListener('click', () => {
+        state.lightRays = [];
+        state.particles = [];
+        showToast('Cleared light rays & test particles');
+      });
+
+      document.getElementById('menuSpinToggle').addEventListener('click', () => {
+        state.discRotation = !state.discRotation;
+        document.getElementById('spinStateBadge').textContent = state.discRotation ? 'ON' : 'OFF';
+        showToast(state.discRotation ? 'Disc rotation resumed' : 'Disc rotation paused');
+      });
+
+      // Mode Tabs
+      document.querySelectorAll('.mode-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const modeName = tab.dataset.modeTab;
+          if (modeName === 'Black hole') {
+            showToast('Black hole simulator active');
+          } else {
+            showToast(`${modeName} view — staying in Black Hole Sandbox`);
+          }
+        });
+      });
+
+      // Bottom Playback & Action Controls
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        syncInspectorUI();
+      });
+
+      document.getElementById('btnStepBack').addEventListener('click', () => {
+        state.isPlaying = false;
+        state.simTime -= 0.18;
+        syncInspectorUI();
+      });
+
+      document.getElementById('btnStepForward').addEventListener('click', () => {
+        state.isPlaying = false;
+        state.simTime += 0.18;
+        syncInspectorUI();
+      });
+
+      document.getElementById('btnSpeedCycle').addEventListener('click', () => {
+        state.speedIndex = (state.speedIndex + 1) % SPEEDS.length;
+        syncInspectorUI();
+      });
+
+      document.getElementById('btnFallIn').addEventListener('click', () => {
+        spawnInfallingParticle();
+        showToast('Launched infalling test object toward horizon');
+      });
+
+      document.getElementById('btnLightRays').addEventListener('click', () => {
+        spawnRayBundle();
+      });
+
+      // Zoom & Fullscreen Controls
+      document.getElementById('btnZoomIn').addEventListener('click', () => {
+        state.zoom = Math.max(4.4, state.zoom * 0.86);
+      });
+
+      document.getElementById('btnZoomOut').addEventListener('click', () => {
+        state.zoom = Math.min(18.5, state.zoom * 1.15);
+      });
+
+      document.getElementById('btnFullscreen').addEventListener('click', () => {
+        const shell = document.getElementById('appShell');
+        if (!document.fullscreenElement) {
+          if (shell.requestFullscreen) {
+            shell.requestFullscreen().catch(() => showToast('Fullscreen not supported in this frame'));
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      // Mobile Drawer Toggles
+      document.getElementById('btnToggleLeftDrawer').addEventListener('click', () => {
+        document.getElementById('leftSceneSidebar').classList.toggle('-translate-x-full');
+        document.getElementById('rightSandboxPanel').classList.add('translate-x-full');
+      });
+
+      document.getElementById('btnToggleRightDrawer').addEventListener('click', () => {
+        document.getElementById('rightSandboxPanel').classList.toggle('translate-x-full');
+        document.getElementById('leftSceneSidebar').classList.add('-translate-x-full');
+      });
+
+      document.getElementById('btnCollapseInspector').addEventListener('click', () => {
+        const body = document.getElementById('inspectorBody');
+        const chev = document.getElementById('chevronInspector');
+        body.classList.toggle('hidden');
+        chev.classList.toggle('rotate-180');
+      });
+
+      sceneExtraAction.addEventListener('click', () => {
+        spawnRayBundle();
+      });
+
+      // Modals: Accuracy & Sources / How to Use
+      document.getElementById('btnAccuracy').addEventListener('click', () => {
+        openModal(
+          'Accuracy & Sources',
+          `<p>This interactive simulation models gravitational light bending, the dark black hole shadow, the bright photon ring (~1.5 Schwarzschild radii deflection), and relativistic Doppler beaming in real time.</p>
+           <p><strong>Relativistic Effects Included:</strong></p>
+           <ul class="list-disc pl-5 space-y-1 text-slate-300">
+             <li><strong>Gravitational Lensing:</strong> Light rays passing near the black hole curve strongly, bending the far side of the accretion disc over the top and under the bottom of the shadow.</li>
+             <li><strong>Relativistic Doppler Beaming:</strong> Plasma moving toward the observer on one side of the disc appears brighter and hotter than receding plasma on the opposite side.</li>
+             <li><strong>Photon Sphere &amp; Shadow:</strong> Photons grazing near the critical impact parameter orbit tightly before escaping or falling into the event horizon.</li>
+           </ul>`
+        );
+      });
+
+      document.getElementById('btnHowToUse').addEventListener('click', () => {
+        openModal(
+          'How to Use the Simulator',
+          `<ul class="list-disc pl-5 space-y-1.5 text-slate-300">
+             <li><strong>Orbit &amp; Tilt:</strong> Click and drag anywhere on the black hole canvas to rotate your viewing angle.</li>
+             <li><strong>Zoom:</strong> Scroll with your mouse wheel or use the <strong>+</strong> / <strong>−</strong> buttons in the bottom-right corner.</li>
+             <li><strong>Trace Light Rays:</strong> Click directly on the canvas or press <strong>Light rays</strong> at the bottom to trace bent photon trajectories.</li>
+             <li><strong>Infalling Objects:</strong> Press <strong>Fall in</strong> or <strong>+ Add</strong> to release a test object spiraling toward the black hole.</li>
+             <li><strong>Scenes &amp; Sandbox:</strong> Switch presets on the left or fine-tune Mass, Disc size, Disc tilt, and Disc color on the right.</li>
+           </ul>`
+        );
+      });
+
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      infoModal.addEventListener('click', (e) => {
+        if (e.target === infoModal) closeModal();
+      });
+
+      // =========================================================================
+      // 7. BOOTSTRAP
+      // =========================================================================
+      window.addEventListener('resize', resizeCanvases);
+      buildSceneSidebar();
+      syncInspectorUI();
+      initWebGL();
+      resizeCanvases();
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>
