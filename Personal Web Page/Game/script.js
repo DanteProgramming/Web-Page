@@ -30,11 +30,11 @@ var GAMES = [
     playable: true
   },
   {
-    title: "Hunting.Beta.1.3",
+    title: "Hunting 1.0-alpha",
     year: "2026-2027",
     tag: "Unity",
-    text: "Final Unity Project IT 201. Currently being worked on (5 minute completion time)",
-    url: "https://play.unity.com/en/games/bf800f28-3330-4508-b458-41edafe5a6b7/project-1-assignment-4",
+    text: "Final Unity Project IT 201. Need a mouse to play. Currently being worked on (5 minute completion time).",
+    url: "https://play.unity.com/en/games/c5880e31-32fe-4f8d-8b5f-d534c8e9071b/alpha-submission",
     image: "HuntingGame_SS.png",
     playable: true
   }

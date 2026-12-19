@@ -428,6 +428,35 @@ h1, h2, h3, .brand-title {
     color: var(--text-secondary);
 }
 
+/* =========================================
+   SINGLE CARD OVERRIDE (PROJECT CARD 2)
+   ========================================= */
+.project-card.compact-meta {
+    display: flex;
+    flex-direction: column;
+}
+
+.project-card.compact-meta .img-container {
+    flex: 1; /* Expands the photo down to reclaim the extra space */
+    min-height: 360px;
+}
+
+.project-card.compact-meta .card-meta {
+    padding: 8px 14px; /* Tighter box padding */
+}
+
+.project-card.compact-meta .card-meta h3 {
+    font-size: .98rem; /* Slightly smaller title so it wraps cleaner */
+    line-height: 1.15;
+    margin-bottom: 2px;
+}
+
+.project-card.compact-meta .card-meta p {
+    font-size: 0.78rem;
+    line-height: 1.2;
+}
+
+
 /* Workspace Gallery Grid */
 .workspace-bento {
     display: grid;

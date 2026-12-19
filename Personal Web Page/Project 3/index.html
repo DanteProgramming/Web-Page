@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Authorized Direct Messages</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    .box { border: 1px solid #ccc; padding: 0.75rem; margin-bottom: 1rem; border-radius: 6px; }
+    #inbox { border: 1px solid #ccc; height: 320px; overflow-y: auto; padding: 0.75rem; margin-bottom: 1rem; }
+    .msg { border-bottom: 1px solid #eee; padding: 0.5rem 0; }
+    .msg:last-child { border-bottom: none; }
+    .meta { font-size: 0.8rem; color: #555; }
+    .row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+    input, select, button { padding: 0.5rem; font-size: 1rem; }
+    #body { flex: 1; min-width: 180px; }
+    #auth-status, #dm-status { font-size: 0.9rem; min-height: 1.2em; margin-top: 0.25rem; }
+    #auth-status { color: #b91c1c; }
+    #dm-status { color: #1f2937; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Direct Messages</h1>
+
+  <div id="login-box" class="box">
+    <strong>Sign In</strong>
+    <form id="login-form">
+      <div class="row" style="margin-top: 0.5rem;">
+        <input id="login-name" type="text" maxlength="40" placeholder="Name (e.g. Dante)" required />
+        <input id="login-pass" type="password" inputmode="numeric" pattern="\d{3}" maxlength="3" placeholder="3-digit code" required />
+        <button type="submit">Sign In</button>
+      </div>
+      <div id="auth-status" role="alert"></div>
+    </form>
+  </div>
+
+  <div id="dm-area" class="hidden">
+    <div class="box row" style="align-items: center; justify-content: space-between;">
+      <div>Logged in as <strong id="current-user"></strong></div>
+      <button id="logout-btn" type="button">Sign Out</button>
+    </div>
+
+    <h2>Your Received Messages</h2>
+    <div id="inbox" aria-live="polite"></div>
+
+    <form id="dm-form" class="box">
+      <strong>Send a Direct Message</strong>
+      <div class="row" style="margin-top: 0.5rem;">
+        <select id="recipient" required>
+          <option value="">Select recipient...</option>
+        </select>
+        <input id="body" type="text" maxlength="1000" placeholder="Write a direct message..." required />
+        <button type="submit">Send DM</button>
+      </div>
+      <div id="dm-status"></div>
+    </form>
+  </div>
+
+  <script>
+    const loginBoxEl = document.getElementById('login-box');
+    const loginFormEl = document.getElementById('login-form');
+    const loginNameEl = document.getElementById('login-name');
+    const loginPassEl = document.getElementById('login-pass');
+    const authStatusEl = document.getElementById('auth-status');
+
+    const dmAreaEl = document.getElementById('dm-area');
+    const currentUserEl = document.getElementById('current-user');
+    const logoutBtnEl = document.getElementById('logout-btn');
+    const inboxEl = document.getElementById('inbox');
+    const dmFormEl = document.getElementById('dm-form');
+    const recipientEl = document.getElementById('recipient');
+    const bodyEl = document.getElementById('body');
+    const dmStatusEl = document.getElementById('dm-status');
+
+    let lastId = 0;
+    let isLoggedIn = false;
+
+    function populateRecipients(users, currentUser) {
+      const prev = recipientEl.value;
+      recipientEl.innerHTML = '<option value="">Select recipient...</option>';
+      for (const u of users || []) {
+        if (u === currentUser) continue;
+        const opt = document.createElement('option');
+        opt.value = u;
+        opt.textContent = u;
+        recipientEl.appendChild(opt);
+      }
+      if (prev && prev !== currentUser) {
+        recipientEl.value = prev;
+      }
+    }
+
+    function resetInbox() {
+      inboxEl.innerHTML = '';
+      lastId = 0;
+    }
+
+    function setLoggedInState(username, users = []) {
+      if (username) {
+        isLoggedIn = true;
+        loginBoxEl.classList.add('hidden');
+        dmAreaEl.classList.remove('hidden');
+        currentUserEl.textContent = username;
+        authStatusEl.textContent = '';
+        populateRecipients(users, username);
+        resetInbox();
+        pollInbox();
+      } else {
+        isLoggedIn = false;
+        loginBoxEl.classList.remove('hidden');
+        dmAreaEl.classList.add('hidden');
+        currentUserEl.textContent = '';
+        dmStatusEl.textContent = '';
+        resetInbox();
+      }
+    }
+
+    async function checkSession() {
+      try {
+        const res = await fetch('auth.php');
+        if (!res.ok) return;
+        const data = await res.json();
+        setLoggedInState(data.authenticated ? data.username : null, data.users || []);
+      } catch (err) {
+        console.error('Session check error:', err);
+      }
+    }
+
+    function appendMessage(msg) {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg';
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = `From ${msg.sender} · ${msg.created_at}`;
+
+      const text = document.createElement('div');
+      text.textContent = msg.body;
+
+      wrap.append(meta, text);
+      inboxEl.appendChild(wrap);
+      lastId = Math.max(lastId, Number(msg.id));
+    }
+
+    async function pollInbox() {
+      if (!isLoggedIn) return;
+      try {
+        const res = await fetch(`fetch.php?after_id=${lastId}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data.messages) || data.messages.length === 0) return;
+
+        const nearBottom = inboxEl.scrollTop + inboxEl.clientHeight >= inboxEl.scrollHeight - 40;
+        for (const msg of data.messages) {
+          appendMessage(msg);
+        }
+        if (nearBottom) {
+          inboxEl.scrollTop = inboxEl.scrollHeight;
+        }
+      } catch (err) {
+        console.error('Inbox poll error:', err);
+      }
+    }
+
+    loginFormEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      authStatusEl.textContent = '';
+
+      const res = await fetch('auth.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'login',
+          username: loginNameEl.value.trim(),
+          passcode: loginPassEl.value.trim(),
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.authenticated) {
+        loginPassEl.value = '';
+        setLoggedInState(data.username, data.users || []);
+      } else {
+        setLoggedInState(null);
+        authStatusEl.textContent = data.error || 'User is not authorized';
+      }
+    });
+
+    logoutBtnEl.addEventListener('click', async () => {
+      await fetch('auth.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout' }),
+      });
+      setLoggedInState(null);
+    });
+
+    dmFormEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      dmStatusEl.textContent = '';
+
+      const recipient = recipientEl.value;
+      const body = bodyEl.value.trim();
+      if (!recipient || !body) return;
+
+      const res = await fetch('send.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recipient, body }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        bodyEl.value = '';
+        dmStatusEl.textContent = `Sent to ${recipient}.`;
+      } else if (res.status === 401) {
+        setLoggedInState(null);
+        authStatusEl.textContent = 'User is not authorized';
+      } else {
+        dmStatusEl.textContent = data.error || 'Could not send message.';
+      }
+    });
+
+    checkSession();
+    setInterval(pollInbox, 2000);
+  </script>
+</body>
+</html>
